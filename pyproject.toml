@@ -1,6 +1,6 @@
 [project]
 name = "grpc-go-codecert"
-version = "1.0.0"
+version = "1.0.1"
 description = "Pure-Init Lean 4.37.0 real-code formal verification of grpc/grpc-go v1.86.0"
 requires-python = ">=3.11"
 license = { text = "MIT" }

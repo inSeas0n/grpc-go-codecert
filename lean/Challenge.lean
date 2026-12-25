@@ -1,6 +1,6 @@
 /-
   GrpcGoCodeCert — Palomar Multi-Kernel Challenge (`comparator.json["challenge_file"]`)
-  Mirrors all 41 headline soundness, boundary, operational reachability, and BugInjection
+  Mirrors all 43 headline soundness, boundary, operational reachability, and BugInjection
   disproof theorems with strict `#guard_msgs (whitespace := lax)` axiom pins.
 -/
 import GrpcGoCodeCert

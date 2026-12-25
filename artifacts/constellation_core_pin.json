@@ -15,7 +15,8 @@
     "ConstellationCore.ByteSec",
     "ConstellationCore.CertComb",
     "ConstellationCore.WireJson",
-    "ConstellationCore.PairwiseWitness"
+    "ConstellationCore.PairwiseWitness",
+    "ConstellationCore.CryptoPrim"
   ],
   "excluded_from_tier1_tcb": true,
   "modifications": "none (verbatim copy)",

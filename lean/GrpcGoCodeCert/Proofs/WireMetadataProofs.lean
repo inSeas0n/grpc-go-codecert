@@ -1,6 +1,6 @@
 /-
   GrpcGoCodeCert — Soundness Proofs for Wire Framing & Metadata Validation (M01, M02)
-  Consumes `ConstellationCore.WireJson`, `ConstellationCore.ByteSec`, and `ConstellationCore.CertComb`.
+  Consumes `ConstellationCore.WireJson`, `ConstellationCore.ByteSec`, `ConstellationCore.CertComb`, and `ConstellationCore.CryptoPrim`.
   Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorry, 0 Classical.choice, 0 Quot.sound).
 -/
 import GrpcGoCodeCert.Spec.WireMetadataSpec

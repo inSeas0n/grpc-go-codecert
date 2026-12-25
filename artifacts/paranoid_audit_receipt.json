@@ -1,5 +1,5 @@
 {
-  "ok": true,
+  "ok": false,
   "lean_check_level": "KERNEL_PARANOID",
   "paranoid": true,
   "palomar_ready": true,
@@ -17,22 +17,23 @@
   "include_staging": true,
   "online": false,
   "total_repos": 1,
-  "failed_repos": 0,
+  "failed_repos": 1,
   "repos": [
     {
       "repo": "grpc-go-codecert",
-      "staging": true,
-      "repo_verified": true,
-      "doi_synced": true,
+      "staging": false,
+      "repo_verified": false,
+      "doi_synced": false,
       "sha256_policy": "full",
       "sha256_verified": true,
-      "sha256_count": 126,
+      "sha256_count": 130,
       "sha256_written": true,
       "ux_checked": true,
       "ux_clean": true,
-      "readme_bytes": 7421,
+      "readme_bytes": 7520,
+      "readme_badges": 1,
       "readme_max_para_words": 51,
-      "llms_txt_bytes": 2388,
+      "llms_txt_bytes": 2520,
       "lean_lexical_clean": true,
       "lean_total_files": 48,
       "lean_pos_files": 38,
@@ -54,8 +55,14 @@
       "palomar_ready": true,
       "tex_files": 0,
       "tex_thm_envs": 0,
-      "version": "1.0.0",
-      "violations": []
+      "version": "1.0.1",
+      "version_doi": "10.5281/zenodo.25635935",
+      "concept_doi": "10.5281/zenodo.25635935",
+      "violations": [
+        "registry.ts version \"v1.0.0\" (normalized \"1.0.0\") != CITATION.cff \"1.0.1\"",
+        "registry.ts bibtex version \"1.0.0\" != CITATION.cff \"1.0.1\"",
+        "registry.ts versionDoi \"10.5281/zenodo.25635936\" != CITATION.cff doi \"10.5281/zenodo.25635935\""
+      ]
     }
   ],
   "site_violations": []

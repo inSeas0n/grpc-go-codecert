@@ -2,7 +2,7 @@ version: "v0.4"
 project:
   name: "GrpcGoCodeCert"
   title: "GrpcGoCodeCert: Pure-Init Lean 4.37.0 Real-Code Formal Verification of grpc-go v1.86.0"
-  version: "1.0.0"
+  version: "1.0.1"
   repository: "https://github.com/inSeas0n/grpc-go-codecert"
   license: "MIT"
   authors:
@@ -36,7 +36,7 @@ related_formalizations:
   - name: "ConstellationCore v1.5.0 (Pure-Init Verified Canon)"
     url: "https://github.com/inSeas0n/constellation-core"
     relationship: "builds-on"
-  - name: "Palomar Multi-Kernel Formalization Convention (arXiv:2611.21749)"
+  - name: "Robust Passive Quantum Memory in Three Dimensions, Part I (arXiv:2611.21749)"
     url: "https://github.com/pmhayden/passive-quantum-memory"
     relationship: "other"
 automation:

@@ -24,7 +24,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessH01_PathLeadingSlashAuthzBypass\n    witness_exported_test.go:75: WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS: non-leading-slash :path bypassed guard (handlerExecuted=true grpc-status=0 msg=\"\")\n--- FAIL: TestWitnessH01_PathLeadingSlashAuthzBypass (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.105s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessH01_PathLeadingSlashAuthzBypass\n    witness_exported_test.go:75: WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS: non-leading-slash :path bypassed guard (handlerExecuted=true grpc-status=0 msg=\"\")\n--- FAIL: TestWitnessH01_PathLeadingSlashAuthzBypass (0.02s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.818s\nFAIL\n"
     },
     {
       "case_id": "H02",
@@ -40,7 +40,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "   TestWhiteboxH02_MixedCaseHeaderBypass\n    xds_rbac_h02_whitebox_test.go:197: WITNESS_H02_XDS_RBAC_MIXED_CASE_HEADER_BYPASS (4/4 clauses violated): [mixed-case DENY X-Role failed open on incoming x-role=admin mixed-case DENY Host failed open on incoming :authority=evil.local mixed-case :Scheme bypassed A41 validation mixed-case GRPC-Timeout bypassed A41 validation]\n--- FAIL: TestWhiteboxH02_MixedCaseHeaderBypass (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/xds/httpfilter/rbac\t0.126s\nFAIL\n"
+      "mutated_log_tail": "   TestWhiteboxH02_MixedCaseHeaderBypass\n    xds_rbac_h02_whitebox_test.go:197: WITNESS_H02_XDS_RBAC_MIXED_CASE_HEADER_BYPASS (4/4 clauses violated): [mixed-case DENY X-Role failed open on incoming x-role=admin mixed-case DENY Host failed open on incoming :authority=evil.local mixed-case :Scheme bypassed A41 validation mixed-case GRPC-Timeout bypassed A41 validation]\n--- FAIL: TestWhiteboxH02_MixedCaseHeaderBypass (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/xds/httpfilter/rbac\t0.179s\nFAIL\n"
     },
     {
       "case_id": "H03",
@@ -56,7 +56,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWhiteboxH03_DataFragmentCompactionOOM\n    recv_buffer_h03_whitebox_test.go:134: WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM: 1025x1B fragments did not compact (backlogLen=1025, want 1)\n--- FAIL: TestWhiteboxH03_DataFragmentCompactionOOM (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/transport\t0.104s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWhiteboxH03_DataFragmentCompactionOOM\n    recv_buffer_h03_whitebox_test.go:134: WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM: 1025x1B fragments did not compact (backlogLen=1025, want 1)\n--- FAIL: TestWhiteboxH03_DataFragmentCompactionOOM (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/transport\t0.655s\nFAIL\n"
     },
     {
       "case_id": "H04",
@@ -72,7 +72,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "-- FAIL: TestWitnessH04_MissingAuthorityHostTransport (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.107s\nFAIL\n\n=== RUN   TestWhiteboxH04_XdsRoutingEmptyAuthorityGuard\n    xds_routing_h04_whitebox_test.go:63: WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED: RouteAndProcess panicked on empty :authority: runtime error: index out of range [0] with length 0\n--- FAIL: TestWhiteboxH04_XdsRoutingEmptyAuthorityGuard (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/xds/server\t0.137s\nFAIL\n"
+      "mutated_log_tail": "-- FAIL: TestWitnessH04_MissingAuthorityHostTransport (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.108s\nFAIL\n\n=== RUN   TestWhiteboxH04_XdsRoutingEmptyAuthorityGuard\n    xds_routing_h04_whitebox_test.go:63: WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED: RouteAndProcess panicked on empty :authority: runtime error: index out of range [0] with length 0\n--- FAIL: TestWhiteboxH04_XdsRoutingEmptyAuthorityGuard (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/xds/server\t0.216s\nFAIL\n"
     },
     {
       "case_id": "H05",
@@ -88,7 +88,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessH05_InTapHandleContextTimerLeak\n    witness_exported_test.go:204: WITNESS_H05_INTAPHANDLE_CONTEXT_TIMER_LEAK (2/2 clauses violated): [tap_error: streamCtx timer leaked (not cancelled) tap_done_ctx: streamCtx timer leaked (not cancelled)]\n--- FAIL: TestWitnessH05_InTapHandleContextTimerLeak (0.81s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.914s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessH05_InTapHandleContextTimerLeak\n    witness_exported_test.go:204: WITNESS_H05_INTAPHANDLE_CONTEXT_TIMER_LEAK (2/2 clauses violated): [tap_error: streamCtx timer leaked (not cancelled) tap_done_ctx: streamCtx timer leaked (not cancelled)]\n--- FAIL: TestWitnessH05_InTapHandleContextTimerLeak (1.04s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t1.259s\nFAIL\n"
     },
     {
       "case_id": "H06",
@@ -104,7 +104,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessH06_RapidResetHandlerQuotaBypass\n    witness_exported_test.go:275: WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS: peak concurrent handlers = 10 exceeded MaxConcurrentStreams = 2\n--- FAIL: TestWitnessH06_RapidResetHandlerQuotaBypass (0.15s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.258s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessH06_RapidResetHandlerQuotaBypass\n    witness_exported_test.go:275: WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS: peak concurrent handlers = 10 exceeded MaxConcurrentStreams = 2\n--- FAIL: TestWitnessH06_RapidResetHandlerQuotaBypass (0.16s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.424s\nFAIL\n"
     },
     {
       "case_id": "M01",
@@ -120,7 +120,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessM01_MaxRecvMsgSizeBoundaryBypass\n    witness_exported_test.go:326: WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS: oversized 1025 B payload bypassed MaxRecvMsgSize=1024 (err=<nil>)\n--- FAIL: TestWitnessM01_MaxRecvMsgSizeBoundaryBypass (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.119s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessM01_MaxRecvMsgSizeBoundaryBypass\n    witness_exported_test.go:326: WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS: oversized 1025 B payload bypassed MaxRecvMsgSize=1024 (err=<nil>)\n--- FAIL: TestWitnessM01_MaxRecvMsgSizeBoundaryBypass (0.02s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.156s\nFAIL\n"
     },
     {
       "case_id": "M02",
@@ -136,7 +136,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWhiteboxM02_NulCrLfValidationBypass\n    metadata_m02_whitebox_test.go:117: WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS (3 clauses violated): [CRLF value accepted NUL value accepted TAB control byte accepted]\n--- FAIL: TestWhiteboxM02_NulCrLfValidationBypass (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/metadata\t0.432s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWhiteboxM02_NulCrLfValidationBypass\n    metadata_m02_whitebox_test.go:117: WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS (3 clauses violated): [CRLF value accepted NUL value accepted TAB control byte accepted]\n--- FAIL: TestWhiteboxM02_NulCrLfValidationBypass (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/metadata\t0.687s\nFAIL\n"
     }
   ]
 }

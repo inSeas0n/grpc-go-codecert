@@ -1,12 +1,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-  <img alt="GrpcGoCodeCert v1.0.0 Verification Hero" src="assets/hero-light.svg" width="900">
+  <img alt="GrpcGoCodeCert v1.0.1 Verification Hero" src="assets/hero-light.svg" width="900">
 </picture>
 
-# GrpcGoCodeCert (`v1.0.0`)
+# GrpcGoCodeCert (`v1.0.1`)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25635936.svg)](https://doi.org/10.5281/zenodo.25635936)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25635935.svg)](https://doi.org/10.5281/zenodo.25635935)
 
 Machine-checked **Pure-Init Lean 4.37.0** real-code formal verification of [`grpc/grpc-go v1.86.0`](https://github.com/grpc/grpc-go/tree/v1.86.0) (commit `a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a`, `Apache-2.0`), covering **6 historical CVEs/GHSAs (`H01`–`H06`)** and **2 message/metadata boundary mutants (`M01`–`M02`)**, paired with **112/112 live Pure-Go (`CGO_ENABLED=0`) parity vectors (`r = 1.0`)**, **8/8 isolated TempDir CVE-reintroduction catches**, vendored **`ConstellationCore v1.5.0`** (`PIN_VERIFIED`, `0` duplicates), and **Palomar 5-kernel replay (`KERNEL_PARANOID`)**.
 
@@ -19,8 +19,8 @@ Machine-checked **Pure-Init Lean 4.37.0** real-code formal verification of [`grp
 | **Palomar Multi-Kernel Replay** | **5 / 5** kernels (`KERNEL_PARANOID`, **43** Challenge pins: `40 []` + `3 [propext]`, `8` headline `example` blocks, `10/10` negative controls refuted) | [`comparator.json`](comparator.json) · [`artifacts/paranoid_audit_receipt.json`](artifacts/paranoid_audit_receipt.json) |
 | **Dual-Layer Pure-Go Parity** | **112 / 112** agreed (`56` accept + `56` reject, `70` exported + `42` white-box, `r = 1.0`, ALPN `h2` TLS control PASS, `0` inline stubs) | [`artifacts/go_parity_receipt.json`](artifacts/go_parity_receipt.json) |
 | **Isolated TempDir CVE-Reintro** | **8 / 8 `PASS_BUG_CAUGHT`** (`H01`–`H06`, `M01`–`M02`), `live_repo_unchanged: true`, `0` mirages | [`artifacts/rc_cve_reintro_receipt.json`](artifacts/rc_cve_reintro_receipt.json) |
-| **Anti-Goodhart Dual-TCB** | **0.5533%** Tier-1 project-owned (`32 / 5,783` LOC `<= 5.0%`, `Vendor/` excluded); **0.3235%** 5-strata (`32 / 9,892` LOC); `0` residual vs `rc` | [`artifacts/trust_boundary_report.json`](artifacts/trust_boundary_report.json) · [`docs/TRUSTED_BASE.md`](docs/TRUSTED_BASE.md) |
-| **ConstellationCore v1.5.0 Canon** | Verbatim `ConstellationCoreSingle.lean` (`a48bb7a`, 6 pillars consumed, `24` refs, `0` duplicates, `PIN_VERIFIED`) | [`artifacts/constellation_core_pin.json`](artifacts/constellation_core_pin.json) |
+| **Anti-Goodhart Dual-TCB** | **0.5027%** Tier-1 project-owned (`32 / 6,366` LOC `<= 5.0%`, `Vendor/` excluded); **0.3055%** 5-strata (`32 / 10,475` LOC); `0` residual vs `rc` | [`artifacts/trust_boundary_report.json`](artifacts/trust_boundary_report.json) · [`docs/TRUSTED_BASE.md`](docs/TRUSTED_BASE.md) |
+| **ConstellationCore v1.5.0 Canon** | Verbatim `ConstellationCoreSingle.lean` (`a48bb7a`, 6 pillars consumed, `0` duplicates, `PIN_VERIFIED`) | [`artifacts/constellation_core_pin.json`](artifacts/constellation_core_pin.json) |
 
 ## Verified Vulnerability & Mutant Matrix (`H01`–`H06`, `M01`–`M02`)
 

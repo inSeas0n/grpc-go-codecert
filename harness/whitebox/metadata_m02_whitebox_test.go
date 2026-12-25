@@ -111,7 +111,7 @@ func TestWhiteboxM02_NulCrLfValidationBypass(t *testing.T) {
 		violations = append(violations, "TAB control byte accepted")
 	}
 	if err := ValidatePair("x-trace-id", "req-42"); err != nil {
-		violations = append(violations, fmt.Sprintf("valid ASCII value rejected: %v", err))
+		t.Fatalf("POSITIVE_CONTROL_FAILED: M02 valid ASCII value rejected: %v", err)
 	}
 	if len(violations) > 0 {
 		t.Fatalf("WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS (%d clauses violated): %v",

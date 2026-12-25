@@ -1,1 +1,24 @@
-{"schema_version": "grpc-go-live-audit-v1", "ok": true, "upstream_repo": "https://github.com/grpc/grpc-go", "upstream_tag": "v1.86.0", "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a", "status": "CLEAR_PUBLIC_PATCHED_UPSTREAM", "auto_embargo_latched": false, "ghsa_patched_verified": true, "checks_passed": 10, "checks_total": 10, "checks": {"H01_CVE-2026-33186": true, "H02_CVE-2026-84303_rbac": true, "H02_CVE-2026-84303_matcher": true, "H03_CVE-2026-84304": true, "H04_CVE-2026-84445_transport": true, "H04_CVE-2026-84445_routing": true, "H05_GHSA-c8wq-grc8-qgrw": true, "H06_CVE-2023-44487": true, "M01_MaxRecvMsgSize": true, "M02_ValidatePair": true}}
+{
+  "schema_version": "grpc-go-live-audit-v1",
+  "ok": true,
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "status": "CLEAR_PUBLIC_PATCHED_UPSTREAM",
+  "auto_embargo_latched": false,
+  "ghsa_patched_verified": true,
+  "checks_passed": 10,
+  "checks_total": 10,
+  "checks": {
+    "H01_CVE-2026-33186": true,
+    "H02_CVE-2026-84303_rbac": true,
+    "H02_CVE-2026-84303_matcher": true,
+    "H03_CVE-2026-84304": true,
+    "H04_CVE-2026-84445_transport": true,
+    "H04_CVE-2026-84445_routing": true,
+    "H05_GHSA-c8wq-grc8-qgrw": true,
+    "H06_CVE-2023-44487": true,
+    "M01_MaxRecvMsgSize": true,
+    "M02_ValidatePair": true
+  }
+}

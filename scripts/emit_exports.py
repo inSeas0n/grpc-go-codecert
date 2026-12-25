@@ -13,6 +13,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from scripts.audit_live_grpc_go import audit_live  # noqa: E402
+
 UPSTREAM_REPO = "https://github.com/grpc/grpc-go"
 UPSTREAM_TAG = "v1.86.0"
 UPSTREAM_COMMIT = "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a"
@@ -389,6 +395,27 @@ def emit_bug_injection_docs(repo: Path) -> None:
 
 
 def emit_hf_export(repo: Path) -> dict[str, Any]:
+    live = audit_live(repo)
+    artifacts_dir = repo / "artifacts"
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
+    if live.get("auto_embargo_latched", True):
+        export: dict[str, Any] = {
+            "schema_version": "hf-bug-injection-export-v1.3",
+            "project": "GrpcGoCodeCert",
+            "upstream_repo": UPSTREAM_REPO,
+            "upstream_tag": UPSTREAM_TAG,
+            "upstream_commit": UPSTREAM_COMMIT,
+            "language": "go",
+            "embargo_status": "embargo_unpatched_or_missing",
+            "auto_embargo_latched": True,
+            "row_count": 0,
+            "rows": [],
+        }
+        (artifacts_dir / "hf_bug_injection_export.json").write_text(
+            json.dumps(export, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+        return export
+
     rows: list[dict[str, Any]] = []
     for item in CORE_ROWS:
         if item["ghsa_id"] is not None:
@@ -431,10 +458,12 @@ def emit_hf_export(repo: Path) -> dict[str, Any]:
         "upstream_tag": UPSTREAM_TAG,
         "upstream_commit": UPSTREAM_COMMIT,
         "language": "go",
+        "embargo_status": "clear_public_patched_upstream",
+        "auto_embargo_latched": False,
         "row_count": len(rows),
         "rows": rows,
     }
-    (repo / "artifacts" / "hf_bug_injection_export.json").write_text(
+    (artifacts_dir / "hf_bug_injection_export.json").write_text(
         json.dumps(export, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     return export
@@ -482,12 +511,20 @@ def emit_harbor_seeds(repo: Path) -> tuple[dict[str, Any], int]:
     return seeds_doc, symbols_checked
 
 
-def main() -> int:
-    repo = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd()
+def main(argv: list[str] | None = None) -> int:
+    cli_args = sys.argv[1:] if argv is None else argv
+    repo = Path(cli_args[0]).resolve() if cli_args else Path.cwd()
+    export = emit_hf_export(repo)
+    if export.get("auto_embargo_latched") or export.get("row_count", 0) == 0:
+        print(
+            "EMBARGO LATCHED: auto_embargo_latched=True; emitted 0 HF rows "
+            "(embargo_status=embargo_unpatched_or_missing).",
+            file=sys.stderr,
+        )
+        return 1
     pin = emit_upstream_pin(repo)
     spec = emit_cve_reintro_spec(repo)
     emit_bug_injection_docs(repo)
-    export = emit_hf_export(repo)
     seeds, syms = emit_harbor_seeds(repo)
     print(
         f"Emitted upstream_pin ({pin['pinned_files_count']} files), "

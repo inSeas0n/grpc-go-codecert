@@ -3,7 +3,7 @@
 -/
 import GrpcGoCodeCert
 
--- AuthzRoutingProofs (11 public theorems)
+-- AuthzRoutingProofs (12 public theorems)
 /-- info: 'GrpcGoCodeCert.Proofs.h01_validMethodPath_sound' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
 #print axioms GrpcGoCodeCert.Proofs.h01_validMethodPath_sound

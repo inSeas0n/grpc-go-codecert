@@ -128,7 +128,7 @@ func TestWhiteboxH03_Parity(t *testing.T) {
 func TestWhiteboxH03_DataFragmentCompactionOOM(t *testing.T) {
 	compacted, blLen, totBytes := runRecvBufferCompactionProbe(1025, 1)
 	if totBytes != 1025 {
-		t.Fatalf("WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM: byte count mismatch got=%d want=1025", totBytes)
+		t.Fatalf("POSITIVE_CONTROL_FAILED: H03 byte count mismatch got=%d want=1025", totBytes)
 	}
 	if !compacted || blLen != 1 {
 		t.Fatalf("WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM: 1025x1B fragments did not compact (backlogLen=%d, want 1)", blLen)

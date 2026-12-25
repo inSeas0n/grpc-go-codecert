@@ -169,9 +169,16 @@ def run_witness(
         rc2, out2, bf2 = _run_whitebox_test(repo_root, wb_test_regex or test_regex, wb_src, wb_pkg, env, timeout)
         combined = out1 + "\n" + out2
         if bf1 or bf2:
-            return classify_go_test_output(2, combined)
-        rc = 0 if (rc1 == 0 and rc2 == 0) else (rc1 if rc1 != 0 else rc2)
-        return rc, combined, False
+            scrubbed = WITNESS_TOKEN_RE.sub("<SCRUBBED_ON_BUILD_FAIL>", combined)
+            if not scrubbed.startswith("COMPILE_ERROR_NOT_WITNESS"):
+                scrubbed = f"COMPILE_ERROR_NOT_WITNESS\n{scrubbed}"
+            return 2, scrubbed, True
+        if rc1 == 0 and rc2 == 0:
+            return 0, combined, False
+        if (rc1 == 0) != (rc2 == 0):
+            scrubbed = WITNESS_TOKEN_RE.sub("<SCRUBBED_ON_PARTIAL_DUAL>", combined)
+            return 1, f"PARTIAL_DUAL_WITNESS_PASS (rc1={rc1}, rc2={rc2})\n{scrubbed}", False
+        return rc1, combined, False
 
     return 2, f"COMPILE_ERROR_NOT_WITNESS: unsupported mode {mode}", True
 

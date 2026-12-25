@@ -21,6 +21,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from scripts.audit_live_grpc_go import audit_live  # noqa: E402
+from scripts.build_comparator import collect_file_sha256, compute_comparator_hash  # noqa: E402
 from scripts.trust_audit import audit_boundary, run_self_test  # noqa: E402
 
 EXPECTED_UPSTREAM_TAG = "v1.86.0"
@@ -92,9 +94,9 @@ TEXT_EXTS = {
 }
 
 HOST_LEAK_RE = re.compile(
-    r"(?:[A-Za-z]:[/\\](?:Users|Anti" + r"gravity)"
-    + r"|/mnt/[a-z]/(?:Users|Anti" + r"gravity)"
-    + r"|AppData[/\\]Local[/\\]Temp"
+    r"(?:[A-Za-z]:[/\\]+(?:Users|Anti" + r"gravity)"
+    + r"|/mnt/[a-z]/+(?:Users|Anti" + r"gravity)"
+    + r"|AppData[/\\]+Local[/\\]+Temp"
     + r"|\b" + "jd" + "end" + r"\b)",
     re.IGNORECASE,
 )
@@ -198,13 +200,14 @@ def check_lean_tower(repo: Path, skip_build: bool) -> dict[str, Any]:
     ch_pins = re.findall(r"#print axioms\s+([A-Za-z0-9_.']+)", ch_txt)
     comp = json.loads((repo / "comparator.json").read_text(encoding="utf-8"))
     comp_mirror = json.loads((repo / "comparator" / "grpc-go-codecert.json").read_text(encoding="utf-8"))
-    comp_match = comp.get("theorem_names") == ch_pins and comp == comp_mirror
-
-    file_sha_ok = True
-    for rel, exp_sha in comp.get("file_sha256", {}).items():
-        got_sha, _ = sha256_lf(repo / rel)
-        if got_sha != exp_sha:
-            file_sha_ok = False
+    exp_comp_hash = compute_comparator_hash(repo)
+    exp_file_sha = collect_file_sha256(repo)
+    comp_match = (
+        comp.get("theorem_names") == ch_pins
+        and comp == comp_mirror
+        and comp.get("comparator_hash") == exp_comp_hash
+    )
+    file_sha_ok = comp.get("file_sha256") == exp_file_sha
 
     neg_dir = lean_dir / "neg"
     neg_files = sorted(neg_dir.glob("neg_*.lean"))
@@ -334,6 +337,14 @@ def check_pins_and_exports(repo: Path, live_tcb: dict[str, Any]) -> dict[str, An
             and la.get("auto_embargo_latched") is False
             and la.get("ghsa_patched_verified") is True
         )
+        if up_dir.is_dir():
+            live_now = audit_live(repo)
+            live_audit_ok = (
+                live_audit_ok
+                and live_now.get("ok") is True
+                and live_now.get("auto_embargo_latched") is False
+                and live_now == la
+            )
 
     parity_path = repo / "artifacts" / "go_parity_receipt.json"
     parity_ok = False
@@ -360,13 +371,44 @@ def check_pins_and_exports(repo: Path, live_tcb: dict[str, Any]) -> dict[str, An
         s5_disk = td.get("strata_5_full_repo", {})
         s5_live = live_tcb.get("strata_5_full_repo", {})
         tcb_disk_ok = (
-            s4_disk.get("tier1_spec_loc") == s4_live.get("tier1_spec_loc")
-            and s4_disk.get("project_owned_total_loc") == s4_live.get("project_owned_total_loc")
-            and s5_disk.get("full_repo_total_loc") == s5_live.get("full_repo_total_loc")
+            s4_disk == s4_live
+            and s5_disk == s5_live
+            and td.get("per_file") == live_tcb.get("per_file")
+        )
+
+    rc_tb_ok = False
+    rc_tb_path = repo / "artifacts" / "rc_trust_boundary_receipt.json"
+    if rc_tb_path.is_file():
+        rc_tb = json.loads(rc_tb_path.read_text(encoding="utf-8"))
+        bridge = live_tcb.get("rc_bridge_components", {})
+        rc_tb_ok = (
+            rc_tb.get("ok") is True
+            and rc_tb.get("repo_root") == "."
+            and int(rc_tb.get("total_loc", -1)) + int(bridge.get("python_docstring_lines", 0)) + int(bridge.get("go_safe_host_loc", 0))
+            == int(live_tcb.get("strata_5_full_repo", {}).get("full_repo_total_loc", -2))
+        )
+
+    paranoid_ok = False
+    paranoid_path = repo / "artifacts" / "paranoid_audit_receipt.json"
+    if paranoid_path.is_file():
+        pa = json.loads(paranoid_path.read_text(encoding="utf-8"))
+        repos = pa.get("repos", [])
+        repo_rec = repos[0] if len(repos) == 1 else {}
+        in_repo_violations = [v for v in repo_rec.get("violations", []) if not str(v).startswith("registry.ts ")]
+        paranoid_ok = (
+            pa.get("lean_check_level") == "KERNEL_PARANOID"
+            and len(pa.get("kernels_passed", [])) == 5
+            and repo_rec.get("sha256_verified") is True
+            and repo_rec.get("ux_clean") is True
+            and repo_rec.get("lean_lexical_clean") is True
+            and repo_rec.get("palomar_ready") is True
+            and repo_rec.get("version") == "1.0.1"
+            and repo_rec.get("comparator_hash") == compute_comparator_hash(repo)
+            and in_repo_violations == []
         )
 
     return {
-        "ok": core_ok and up_ok and patch_parity_ok and disjoint_ok and reintro_ok and live_audit_ok and parity_ok and tcb_disk_ok,
+        "ok": core_ok and up_ok and patch_parity_ok and disjoint_ok and reintro_ok and live_audit_ok and parity_ok and tcb_disk_ok and rc_tb_ok and paranoid_ok,
         "core_pin_ok": core_ok,
         "upstream_pin_ok": up_ok,
         "hf_rows": hf["row_count"],
@@ -378,6 +420,8 @@ def check_pins_and_exports(repo: Path, live_tcb: dict[str, Any]) -> dict[str, An
         "live_audit_ok": live_audit_ok,
         "go_parity_ok": parity_ok,
         "trust_boundary_disk_parity_ok": tcb_disk_ok,
+        "rc_trust_boundary_ok": rc_tb_ok,
+        "paranoid_audit_ok": paranoid_ok,
     }
 
 
@@ -391,7 +435,7 @@ def check_text_hygiene(repo: Path) -> dict[str, Any]:
         rel_parts = p.relative_to(repo).parts
         if any(part in SKIP_DIRS for part in rel_parts):
             continue
-        if p.suffix.lower() not in TEXT_EXTS:
+        if p.suffix.lower() not in TEXT_EXTS and p.name not in (".gitattributes", ".gitignore") and not p.name.startswith("LICENSE"):
             continue
         rel = p.relative_to(repo).as_posix()
         raw = p.read_bytes()
@@ -411,10 +455,46 @@ def check_text_hygiene(repo: Path) -> dict[str, Any]:
     }
 
 
+def check_sha256sums(repo: Path) -> dict[str, Any]:
+    sums_path = repo / "SHA256SUMS.txt"
+    if not sums_path.is_file():
+        return {"ok": False, "listed": 0, "mismatches": ["SHA256SUMS.txt missing"], "missing_tracked": []}
+    listed: dict[str, str] = {}
+    mismatches: list[str] = []
+    for ln in sums_path.read_text(encoding="utf-8").splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        parts = s.split(None, 1)
+        if len(parts) != 2:
+            mismatches.append(f"malformed:{s}")
+            continue
+        digest, rel = parts
+        listed[rel] = digest
+        target = repo / rel
+        if not target.is_file():
+            mismatches.append(f"missing:{rel}")
+        elif hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+            mismatches.append(f"sha256:{rel}")
+    missing_tracked: list[str] = []
+    if (repo / ".git").exists():
+        ls = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True, check=False)
+        if ls.returncode == 0:
+            tracked = {ln.strip() for ln in ls.stdout.splitlines() if ln.strip() and ln.strip() != "SHA256SUMS.txt"}
+            missing_tracked = sorted(tracked - set(listed))
+    return {
+        "ok": not mismatches and not missing_tracked and len(listed) > 0,
+        "listed": len(listed),
+        "mismatches": mismatches,
+        "missing_tracked": missing_tracked,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="GrpcGoCodeCert Deterministic Verifier")
     ap.add_argument("--repo", default=".")
     ap.add_argument("--skip-lake-build", action="store_true")
+    ap.add_argument("--skip-sha256", action="store_true")
     ap.add_argument("--write", type=str, default="")
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--pretty", action="store_true")
@@ -426,8 +506,9 @@ def main() -> int:
     st = run_self_test()
     pins = check_pins_and_exports(repo, tcb)
     hygiene = check_text_hygiene(repo)
+    sums = {"ok": True, "skipped": True} if args.skip_sha256 else check_sha256sums(repo)
 
-    overall_ok = bool(lean_chk["ok"] and tcb["ok"] and st["ok"] and pins["ok"] and hygiene["ok"])
+    overall_ok = bool(lean_chk["ok"] and tcb["ok"] and st["ok"] and pins["ok"] and hygiene["ok"] and sums["ok"])
     report = {
         "schema_version": "grpc-go-verify-all-v1",
         "project": "GrpcGoCodeCert",
@@ -445,6 +526,7 @@ def main() -> int:
         },
         "pins_and_exports": pins,
         "text_hygiene": hygiene,
+        "sha256sums": sums,
     }
     out = json.dumps(report, indent=2 if args.pretty else None) + "\n"
     if args.write:

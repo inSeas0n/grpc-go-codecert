@@ -8,10 +8,16 @@ import json
 import pathlib
 import sys
 
+_REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from scripts.trust_audit import strip_go_comments  # noqa: E402
+
 CHECKS = [
     ("H01_CVE-2026-33186", "server.go", 'strings.CutPrefix(stream.Method(), "/")'),
     ("H02_CVE-2026-84303_rbac", "internal/xds/httpfilter/rbac/rbac.go", "lowerName := strings.ToLower(name)"),
-    ("H02_CVE-2026-84303_matcher", "internal/xds/matcher/matcher_header.go", "key: strings.ToLower(key)"),
+    ("H02_CVE-2026-84303_matcher", "internal/xds/matcher/matcher_header.go", "&HeaderExactMatcher{key: strings.ToLower(key),"),
     ("H03_CVE-2026-84304", "internal/transport/transport.go", "b.compactBacklogLocked(r)"),
     ("H04_CVE-2026-84445_transport", "internal/transport/http2_server.go", '"no host or :authority header present"'),
     ("H04_CVE-2026-84445_routing", "internal/xds/server/routing.go", '"no :authority header present"'),
@@ -28,7 +34,11 @@ def audit_live(repo_root: pathlib.Path) -> dict:
     if up.is_dir():
         for name, rel, needle in CHECKS:
             p = up / rel
-            results[name] = p.is_file() and needle in p.read_text(encoding="utf-8", errors="replace")
+            if p.is_file():
+                code, _ = strip_go_comments(p.read_text(encoding="utf-8", errors="replace"))
+                results[name] = needle in code
+            else:
+                results[name] = False
     else:
         for name, _, _ in CHECKS:
             results[name] = False

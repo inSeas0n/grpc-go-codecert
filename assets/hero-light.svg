@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 412" width="900" height="412" role="img" aria-label="GrpcGoCodeCert v1.0.0 Verification Hero (Light)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 412" width="900" height="412" role="img" aria-label="GrpcGoCodeCert v1.0.1 Verification Hero (Light)">
   <defs>
     <linearGradient id="ggcc-bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF"/>
@@ -42,8 +42,8 @@
 
   <rect x="460" y="258" width="404" height="114" rx="14" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1.2"/>
   <text x="480" y="288" font-family="Google Sans, Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#5F6368">ANTI-GOODHART DUAL-TCB</text>
-  <text x="480" y="328" font-family="Google Sans, Inter, Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="#D93025">0.55% Tier-1 Owned</text>
-  <text x="480" y="356" font-family="Google Sans, Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#5F6368">32 / 5,783 owned LOC (Vendor excluded) · 0 unsafe</text>
+  <text x="480" y="328" font-family="Google Sans, Inter, Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="#D93025">0.50% Tier-1 Owned</text>
+  <text x="480" y="356" font-family="Google Sans, Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#5F6368">32 / 6,366 owned LOC (Vendor excluded) · 0 unsafe</text>
 
   <text x="36" y="396" font-family="Google Sans, Inter, Segoe UI, Arial, sans-serif" font-size="14" fill="#5F6368">Independent research by Jordan D. Endres (ORCID 0009-0007-1081-324X) · HTTP/2 &amp; xDS RBAC · MIT License</text>
 </svg>

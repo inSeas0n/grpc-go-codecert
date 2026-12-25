@@ -1,0 +1,78 @@
+{
+  "schema": "connectome.conference.prepublish_gate.v1",
+  "ok": true,
+  "passed": true,
+  "verdict": "PASS_PREPUBLISH_READY",
+  "repo_root": ".",
+  "require_all": true,
+  "all_three_verified": true,
+  "checks": [
+    {
+      "name": "citation_checker",
+      "supplied": true,
+      "passed": true,
+      "status": "PASS",
+      "detail": "0 unresolved or fabricated references",
+      "metrics": {
+        "path": "artifacts\\citation_audit_summary.json",
+        "unresolved_or_fabricated_refs": 0
+      }
+    },
+    {
+      "name": "deep_review",
+      "supplied": true,
+      "passed": true,
+      "status": "PASS",
+      "detail": "non-empty review report present with no unresolved blockers",
+      "metrics": {
+        "path": "artifacts\\deep_review_report.md",
+        "bytes": 17105,
+        "sha256": "10d3e0b34829b56f995012a3e884a1d8d089dda15d4af7d48c827ca4999f52b3"
+      }
+    },
+    {
+      "name": "trust_audit",
+      "supplied": true,
+      "passed": true,
+      "status": "PASS",
+      "detail": "trust-audit receipt passed",
+      "metrics": {
+        "path": "artifacts\\rc_trust_boundary_receipt.json",
+        "schema": "connectome.trust_audit.boundary.v1",
+        "verdict": "PASS_BOUNDARY_WITHIN_BUDGET",
+        "beta_audit": 0.0
+      }
+    },
+    {
+      "name": "reuse_audit",
+      "supplied": true,
+      "passed": true,
+      "status": "PASS",
+      "detail": "pin_status=PIN_VERIFIED canon_refs=24 errors=0",
+      "metrics": {
+        "pin_status": "PIN_VERIFIED",
+        "pin_version": "1.5.0",
+        "total_canon_refs": 24,
+        "duplicate_candidate_count": 0,
+        "error_count": 0
+      }
+    },
+    {
+      "name": "mutant_audit",
+      "supplied": true,
+      "passed": true,
+      "status": "PASS",
+      "detail": "guard_msgs=43 bug_files=25 vacuous=0 errors=0",
+      "metrics": {
+        "guard_msgs_count": 43,
+        "bug_injection_files": 25,
+        "neg_control_files": 10,
+        "vacuous_hits_count": 0,
+        "error_count": 0
+      }
+    }
+  ],
+  "generated_utc": "2026-12-25T18:18:46Z",
+  "gpu_vram_mib": 0,
+  "read_only": true
+}

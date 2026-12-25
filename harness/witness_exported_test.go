@@ -26,7 +26,7 @@ import (
 func TestWitnessH01_PathLeadingSlashAuthzBypass(t *testing.T) {
 	lis, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		t.Fatalf("WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS: listen failed: %v", err)
+		t.Fatalf("SETUP_ERROR: H01 listen failed: %v", err)
 	}
 	defer lis.Close()
 
@@ -65,11 +65,11 @@ func TestWitnessH01_PathLeadingSlashAuthzBypass(t *testing.T) {
 		EndStream:  true,
 		EndHeaders: true,
 	}); err != nil {
-		t.Fatalf("WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS: write headers failed: %v", err)
+		t.Fatalf("SETUP_ERROR: H01 write headers failed: %v", err)
 	}
 	_, grpcSt, grpcMsg, _, gotRST, gotGA, err := c.readStreamResponse(1)
 	if err != nil {
-		t.Fatalf("WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS: read response failed: %v", err)
+		t.Fatalf("SETUP_ERROR: H01 read response failed: %v", err)
 	}
 	if handlerExecuted.Load() || grpcSt != "12" || gotRST || gotGA {
 		t.Fatalf("WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS: non-leading-slash :path bypassed guard (handlerExecuted=%v grpc-status=%s msg=%q)",
@@ -83,7 +83,7 @@ func TestWitnessH01_PathLeadingSlashAuthzBypass(t *testing.T) {
 func TestWitnessH04_MissingAuthorityHostTransport(t *testing.T) {
 	lis, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		t.Fatalf("WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED: listen failed: %v", err)
+		t.Fatalf("SETUP_ERROR: H04 listen failed: %v", err)
 	}
 	defer lis.Close()
 
@@ -113,11 +113,11 @@ func TestWitnessH04_MissingAuthorityHostTransport(t *testing.T) {
 		EndStream:  true,
 		EndHeaders: true,
 	}); err != nil {
-		t.Fatalf("WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED: write headers failed: %v", err)
+		t.Fatalf("SETUP_ERROR: H04 write headers failed: %v", err)
 	}
 	httpSt, grpcSt, grpcMsg, _, _, _, err := c.readStreamResponse(1)
 	if err != nil {
-		t.Fatalf("WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED: read response failed: %v", err)
+		t.Fatalf("SETUP_ERROR: H04 read response failed: %v", err)
 	}
 	if handlerEntered.Load() || httpSt != "400" || grpcSt != "13" {
 		t.Fatalf("WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED: request without :authority/host bypassed early abort (handlerEntered=%v authLen=%d http=%s grpc=%s msg=%q)",
@@ -155,8 +155,7 @@ func TestWitnessH05_InTapHandleContextTimerLeak(t *testing.T) {
 
 		lis, err := net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
-			violations = append(violations, tc.name+": listen failed")
-			continue
+			t.Fatalf("SETUP_ERROR: H05 %s listen failed: %v", tc.name, err)
 		}
 		srv := grpc.NewServer(
 			grpc.InTapHandle(tapFn),
@@ -168,8 +167,7 @@ func TestWitnessH05_InTapHandleContextTimerLeak(t *testing.T) {
 		if err != nil {
 			srv.Stop()
 			_ = lis.Close()
-			violations = append(violations, tc.name+": dial failed")
-			continue
+			t.Fatalf("SETUP_ERROR: H05 %s dial failed: %v", tc.name, err)
 		}
 		// Long 30s client deadline so streamCtx can ONLY close quickly if server calls defer s.cancel().
 		rpcCtx, rpcCancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -185,16 +183,18 @@ func TestWitnessH05_InTapHandleContextTimerLeak(t *testing.T) {
 		sctx := streamCtx
 		mu.Unlock()
 		if sctx == nil {
-			violations = append(violations, tc.name+": tap handler never captured streamCtx")
-		} else {
-			select {
-			case <-sctx.Done():
-				if !errors.Is(sctx.Err(), context.Canceled) {
-					violations = append(violations, tc.name+": wrong ctx err "+sctx.Err().Error())
-				}
-			case <-time.After(400 * time.Millisecond):
-				violations = append(violations, tc.name+": streamCtx timer leaked (not cancelled)")
+			_ = cc.Close()
+			srv.Stop()
+			_ = lis.Close()
+			t.Fatalf("SETUP_ERROR: H05 %s tap handler never captured streamCtx", tc.name)
+		}
+		select {
+		case <-sctx.Done():
+			if !errors.Is(sctx.Err(), context.Canceled) {
+				violations = append(violations, tc.name+": wrong ctx err "+sctx.Err().Error())
 			}
+		case <-time.After(400 * time.Millisecond):
+			violations = append(violations, tc.name+": streamCtx timer leaked (not cancelled)")
 		}
 		_ = cc.Close()
 		srv.Stop()
@@ -216,7 +216,7 @@ func TestWitnessH06_RapidResetHandlerQuotaBypass(t *testing.T) {
 
 	lis, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		t.Fatalf("WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS: listen failed: %v", err)
+		t.Fatalf("SETUP_ERROR: H06 listen failed: %v", err)
 	}
 	defer lis.Close()
 
@@ -275,7 +275,7 @@ func TestWitnessH06_RapidResetHandlerQuotaBypass(t *testing.T) {
 		t.Fatalf("WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS: peak concurrent handlers = %d exceeded MaxConcurrentStreams = %d", peak, limit)
 	}
 	if peak == 0 {
-		t.Fatalf("WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS: no handler ran (unexpected transport failure)")
+		t.Fatalf("SETUP_ERROR: H06 no handler ran (unexpected transport failure)")
 	}
 }
 
@@ -285,7 +285,7 @@ func TestWitnessM01_MaxRecvMsgSizeBoundaryBypass(t *testing.T) {
 	const limit = 1024
 	lis, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		t.Fatalf("WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS: listen failed: %v", err)
+		t.Fatalf("SETUP_ERROR: M01 listen failed: %v", err)
 	}
 	defer lis.Close()
 
@@ -305,7 +305,7 @@ func TestWitnessM01_MaxRecvMsgSizeBoundaryBypass(t *testing.T) {
 
 	cc, err := grpc.NewClient(lis.Addr().String(), grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
-		t.Fatalf("WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS: dial failed: %v", err)
+		t.Fatalf("SETUP_ERROR: M01 dial failed: %v", err)
 	}
 	defer cc.Close()
 
@@ -316,7 +316,7 @@ func TestWitnessM01_MaxRecvMsgSizeBoundaryBypass(t *testing.T) {
 	okBuf := bytes.Repeat([]byte{'B'}, limit)
 	var resp []byte
 	if err := cc.Invoke(ctx, "/grpc.codecert.Msg/Echo", &okBuf, &resp, grpc.ForceCodec(rawBytesCodec{})); err != nil {
-		t.Fatalf("WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS: exact-limit 1024 B payload failed: %v", err)
+		t.Fatalf("POSITIVE_CONTROL_FAILED: M01 exact-limit 1024 B payload failed: %v", err)
 	}
 
 	// Oversized witness: limit + 1 (1025 bytes) MUST fail with codes.ResourceExhausted.

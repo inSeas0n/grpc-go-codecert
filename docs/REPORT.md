@@ -1,4 +1,4 @@
-# GrpcGoCodeCert Technical Report (`v1.0.0`)
+# GrpcGoCodeCert Technical Report (`v1.0.1`)
 
 **Author:** Jordan D. Endres (`Independent Researcher`, Madison, WI, ORCID `0009-0007-1081-324X`, `https://jordanendres.com`)  
 **Tooling & Proof Co-Engineering:** Gemini 4 Neon xHigh  
@@ -7,7 +7,7 @@
 
 ## 1. Executive Summary
 
-`GrpcGoCodeCert` formally models, proves, and empirically cross-checks **eight critical security invariants** in `grpc/grpc-go v1.86.0`: six publicly disclosed historical CVEs/GHSAs (`H01`–`H06`) and two wire/metadata boundary mutants (`M01`–`M02`). Every security property is anchored in a minimal Tier-1 specification (`lean/GrpcGoCodeCert/Spec/SecuritySpec.lean`, `32` LOC, `0.5533%` of project-owned LOC), proved universally in Pure-Init Lean `4.37.0` consuming vendored `ConstellationCore v1.5.0` across six verified pillars (`Protocol`, `ByteSec`, `CertComb`, `WireJson`, `PairwiseWitness`, `CryptoPrim`), falsified against explicit reverted/mutated models under `BugInjection/`, cross-checked across **112/112** balanced live Pure-Go (`CGO_ENABLED=0`) parity vectors (`agreement_rate = 1.0`, `pearson_r = 1.0`, ALPN `h2` TLS control passing), and validated via **8/8** isolated `TemporaryDirectory()` CVE-reintroduction runs (`PASS_BUG_CAUGHT`, `live_repo_unchanged: true`).
+`GrpcGoCodeCert` formally models, proves, and empirically cross-checks **eight critical security invariants** in `grpc/grpc-go v1.86.0`: six publicly disclosed historical CVEs/GHSAs (`H01`–`H06`) and two wire/metadata boundary mutants (`M01`–`M02`). Every security property is anchored in a minimal Tier-1 specification (`lean/GrpcGoCodeCert/Spec/SecuritySpec.lean`, `32` LOC, `0.5027%` of project-owned LOC), proved universally in Pure-Init Lean `4.37.0` consuming vendored `ConstellationCore v1.5.0` across six verified pillars (`Protocol`, `ByteSec`, `CertComb`, `WireJson`, `PairwiseWitness`, `CryptoPrim`), falsified against explicit reverted/mutated models under `BugInjection/`, cross-checked across **112/112** balanced live Pure-Go (`CGO_ENABLED=0`) parity vectors (`agreement_rate = 1.0`, `pearson_r = 1.0`, ALPN `h2` TLS control passing), and validated via **8/8** isolated `TemporaryDirectory()` CVE-reintroduction runs (`PASS_BUG_CAUGHT`, `live_repo_unchanged: true`).
 
 ## 2. Verified Security Invariants (`H01`–`H06`, `M01`–`M02`)
 
@@ -43,10 +43,10 @@ Across the full repository: `74` public + `14` private = `88` project-owned theo
 
 ## 5. References
 
-1. gRPC Authors, *gRPC-Go v1.86.0* (`https://github.com/grpc/grpc-go/tree/v1.86.0`, commit `a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a`, Apache-2.0).
+1. gRPC Authors, *gRPC-Go v1.86.0* (software repository, Apache-2.0; `https://github.com/grpc/grpc-go/tree/v1.86.0`, commit `a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a`).
 2. Leonardo de Moura and Sebastian Ullrich, *The Lean 4 Theorem Prover and Programming Language*, CADE 28, LNCS 12699, pp. 625–635, 2021 (`https://doi.org/10.1007/978-3-030-79876-5_37`).
 3. M. Thomson and C. Benfield, *HTTP/2*, IETF RFC 9113, June 2022 (`https://www.rfc-editor.org/rfc/rfc9113`).
-4. gRPC Proposal A41, *xDS RBAC Support* (`https://github.com/grpc/proposal/blob/master/A41-xds-rbac.md`).
-5. Patrick Hayden, *Palomar Multi-Kernel Formalization Convention*, arXiv:2611.21749 (`https://github.com/pmhayden/passive-quantum-memory`).
+4. Eric Anderson and Ashitha Santhosh, *gRPC Proposal A41: xDS RBAC Support* (`https://github.com/grpc/proposal/blob/master/A41-xds-rbac.md`).
+5. Patrick Hayden, *Robust Passive Quantum Memory in Three Dimensions, Part I: Thermal and Zero-Temperature Perturbative Stability*, arXiv:2611.21749, November 2026 (`https://arxiv.org/abs/2611.21749`; companion Lean 4 repository `https://github.com/pmhayden/passive-quantum-memory`).
 
 *Independent research by Jordan D. Endres; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., Springer Nature / Nature Portfolio, CNCF, or the gRPC Authors.*

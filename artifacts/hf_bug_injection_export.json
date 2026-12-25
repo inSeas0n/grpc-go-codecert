@@ -5,6 +5,8 @@
   "upstream_tag": "v1.86.0",
   "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
   "language": "go",
+  "embargo_status": "clear_public_patched_upstream",
+  "auto_embargo_latched": false,
   "row_count": 8,
   "rows": [
     {

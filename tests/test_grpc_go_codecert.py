@@ -8,8 +8,15 @@ import json
 import pathlib
 import re
 import subprocess
+import tempfile
+from unittest import mock
 
+import scripts.run_go_witness as run_go_witness
+from scripts.audit_live_grpc_go import CHECKS as LIVE_AUDIT_CHECKS
+from scripts.audit_live_grpc_go import audit_live
 from scripts.build_comparator import compute_comparator_hash
+from scripts.emit_exports import emit_hf_export
+from scripts.emit_exports import main as emit_exports_main
 from scripts.trust_audit import audit_boundary, run_self_test
 from scripts.verify_all import (
     EXPECTED_CORE_BYTES,
@@ -35,9 +42,9 @@ ALLOWED_PUBLIC_CODECERT_SLUGS = {
 }
 
 WORKSTATION_PATH_RE = re.compile(
-    r"(?:[A-Za-z]:[/\\](?:Users|Anti" + r"gravity)"
-    + r"|/mnt/[a-z]/(?:Users|Anti" + r"gravity)"
-    + r"|AppData[/\\]Local[/\\]Temp"
+    r"(?:[A-Za-z]:[/\\]+(?:Users|Anti" + r"gravity)"
+    + r"|/mnt/[a-z]/+(?:Users|Anti" + r"gravity)"
+    + r"|AppData[/\\]+Local[/\\]+Temp"
     + r"|\b" + "jd" + "end" + r"\b)",
     re.IGNORECASE,
 )
@@ -81,13 +88,16 @@ def test_constellation_core_pin_verbatim() -> None:
     assert pin["tag_commit"] == EXPECTED_CORE_COMMIT
     assert pin["sha256"] == EXPECTED_CORE_SHA256
     assert pin["excluded_from_tier1_tcb"] is True
-    for pillar in (
+    expected_pillars = (
         "ConstellationCore.Protocol",
         "ConstellationCore.ByteSec",
         "ConstellationCore.CertComb",
         "ConstellationCore.WireJson",
         "ConstellationCore.PairwiseWitness",
-    ):
+        "ConstellationCore.CryptoPrim",
+    )
+    assert len(pin["pillars_consumed"]) == 6
+    for pillar in expected_pillars:
         assert pillar in pin["pillars_consumed"]
     vendor_path = REPO_ROOT / pin["vendored_path"]
     raw = vendor_path.read_bytes()
@@ -256,13 +266,23 @@ def test_go_parity_and_cve_reintro_and_hf_exports() -> None:
 def test_dual_tcb_self_test_and_rc_bridge() -> None:
     st = run_self_test()
     assert st["ok"] is True
-    assert st["checks_passed"] == st["checks_total"] == 10
+    assert st["checks_passed"] == st["checks_total"] == 20
     for key in (
         "reject_unsafe_after_slash_star_string_literal",
         "reject_compact_go_unsafe_and_cgo_import",
+        "reject_go_escaped_unsafe_and_cgo_import",
         "reject_compile_error_mirage",
         "reject_silent_pass_mirage",
         "reject_python_eval_after_string_literal",
+        "reject_python_multi_import_ctypes",
+        "reject_python_builtins_eval_exec_import",
+        "reject_python_importlib_ctypes",
+        "accept_clean_python_method_eval_and_strings",
+        "reject_lean_modifier_and_attr_axiom",
+        "reject_lean_sorry_after_french_quote_ident",
+        "reject_lean_interpolated_string_sorry",
+        "accept_clean_lean_interpolated_string_literal",
+        "count_lean_protected_local_attr_theorems",
         "anti_goodhart_vendor_excluded",
     ):
         assert st["checks"][key] is True
@@ -275,12 +295,156 @@ def test_dual_tcb_self_test_and_rc_bridge() -> None:
     assert live["violations"] == []
     assert live["strata_4_project_owned"] == disk["strata_4_project_owned"]
     assert live["strata_5_full_repo"] == disk["strata_5_full_repo"]
+    assert live["per_file"] == disk["per_file"]
 
     # Zero-residual bridge against rc_trust_boundary_receipt.json
     rc_tb = json.loads((REPO_ROOT / "artifacts" / "rc_trust_boundary_receipt.json").read_text(encoding="utf-8"))
+    assert rc_tb["repo_root"] == "."
     rc_total = int(rc_tb["total_loc"])
     bridge = live["rc_bridge_components"]
     assert rc_total + bridge["python_docstring_lines"] + bridge["go_safe_host_loc"] == live["strata_5_full_repo"]["full_repo_total_loc"]
+
+
+def test_emit_hf_export_latched_embargo_fail_closed() -> None:
+    """Synthetic latched negative test: missing or unpatched upstream emits 0 HF rows and exits non-zero."""
+    with tempfile.TemporaryDirectory(prefix="grpc_go_embargo_test_") as td:
+        tmp = pathlib.Path(td)
+        # Case 1: missing third_party/grpc-go
+        res_missing = emit_hf_export(tmp)
+        assert res_missing["auto_embargo_latched"] is True
+        assert res_missing["embargo_status"] == "embargo_unpatched_or_missing"
+        assert res_missing["row_count"] == 0
+        assert res_missing["rows"] == []
+        disk_missing = json.loads((tmp / "artifacts" / "hf_bug_injection_export.json").read_text(encoding="utf-8"))
+        assert disk_missing == res_missing
+        assert emit_exports_main([str(tmp)]) != 0
+
+        # Case 2: synthetic upstream tree where HeaderExactMatcher lacks lowercasing while HeaderRegexMatcher has it
+        up = tmp / "third_party" / "grpc-go"
+        for name, rel, needle in LIVE_AUDIT_CHECKS:
+            p = up / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            existing = p.read_text(encoding="utf-8") if p.is_file() else ""
+            if name == "H02_CVE-2026-84303_matcher":
+                body = "&HeaderExactMatcher{key: key, exact: exact}\n&HeaderRegexMatcher{key: strings.ToLower(key), re: re}\n"
+            else:
+                body = needle + "\n"
+            p.write_text(existing + body, encoding="utf-8", newline="\n")
+
+        live_unpatched = audit_live(tmp)
+        assert live_unpatched["ok"] is False
+        assert live_unpatched["auto_embargo_latched"] is True
+        assert live_unpatched["checks"]["H02_CVE-2026-84303_matcher"] is False
+        assert emit_exports_main([str(tmp)]) != 0
+        disk_unpatched = json.loads((tmp / "artifacts" / "hf_bug_injection_export.json").read_text(encoding="utf-8"))
+        assert disk_unpatched["row_count"] == 0
+        assert disk_unpatched["rows"] == []
+        assert disk_unpatched["embargo_status"] == "embargo_unpatched_or_missing"
+        assert disk_unpatched["auto_embargo_latched"] is True
+
+
+def test_live_audit_and_dual_witness_build_fail_scrub() -> None:
+    """Verify live audit matches disk receipt and dual-mode witness forces scrub + is_build_fail on bf1 or bf2."""
+    disk = json.loads((REPO_ROOT / "artifacts" / "live_audit_report.json").read_text(encoding="utf-8"))
+    if (REPO_ROOT / "third_party" / "grpc-go").is_dir():
+        live = audit_live(REPO_ROOT)
+        assert live["ok"] is True
+        assert live["auto_embargo_latched"] is False
+        assert live == disk
+
+    with (
+        mock.patch.object(
+            run_go_witness,
+            "_run_harness_test",
+            return_value=(1, "FAIL WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED\n", False),
+        ),
+        mock.patch.object(
+            run_go_witness,
+            "_run_whitebox_test",
+            return_value=(2, "COMPILE_ERROR_NOT_WITNESS: missing whitebox source", True),
+        ),
+    ):
+        rc, out, is_bf = run_go_witness.run_witness(
+            repo_root=REPO_ROOT,
+            mode="dual",
+            test_regex="^TestA$",
+            wb_src="harness/whitebox/xds_routing_h04_whitebox_test.go",
+            wb_pkg="internal/xds/server",
+        )
+        assert rc == 2
+        assert is_bf is True
+        assert out.startswith("COMPILE_ERROR_NOT_WITNESS")
+        assert "WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED" not in out
+        assert "<SCRUBBED_ON_BUILD_FAIL>" in out
+
+    # Dual-mode partial pass (only one sub-witness fails) must scrub WITNESS_* tokens and never pass as full catch
+    with (
+        mock.patch.object(
+            run_go_witness,
+            "_run_harness_test",
+            return_value=(1, "FAIL WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED\n", False),
+        ),
+        mock.patch.object(
+            run_go_witness,
+            "_run_whitebox_test",
+            return_value=(0, "PASS\n", False),
+        ),
+    ):
+        rc_p, out_p, is_bf_p = run_go_witness.run_witness(
+            repo_root=REPO_ROOT,
+            mode="dual",
+            test_regex="^TestA$",
+            wb_src="harness/whitebox/xds_routing_h04_whitebox_test.go",
+            wb_pkg="internal/xds/server",
+        )
+        assert rc_p == 1
+        assert is_bf_p is False
+        assert out_p.startswith("PARTIAL_DUAL_WITNESS_PASS")
+        assert "WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED" not in out_p
+        assert "<SCRUBBED_ON_PARTIAL_DUAL>" in out_p
+
+
+def test_host_path_regex_catches_json_escaped_backslashes() -> None:
+    """Verify WORKSTATION_PATH_RE catches JSON-serialized double-backslash paths."""
+    from scripts.verify_all import HOST_LEAK_RE
+
+    sample_json = json.dumps({"repo_root": "C:" + "\\" + "Anti" + "gravity" + "\\" + "grpc-go-codecert"})
+    assert WORKSTATION_PATH_RE.search(sample_json) is not None
+    assert HOST_LEAK_RE.search(sample_json) is not None
+
+
+def test_paranoid_receipt_and_sha256sums_integrity() -> None:
+    """Verify KERNEL_PARANOID receipt matches v1.0.1 (0 in-repo violations) and SHA256SUMS.txt matches every tracked file."""
+    pa = json.loads((REPO_ROOT / "artifacts" / "paranoid_audit_receipt.json").read_text(encoding="utf-8"))
+    assert pa["lean_check_level"] == "KERNEL_PARANOID"
+    assert len(pa["kernels_passed"]) == 5
+    repo_rec = pa["repos"][0]
+    assert repo_rec["sha256_verified"] is True
+    assert repo_rec["ux_clean"] is True
+    assert repo_rec["lean_lexical_clean"] is True
+    assert repo_rec["palomar_ready"] is True
+    assert repo_rec["version"] == "1.0.1"
+    assert repo_rec["comparator_hash"] == compute_comparator_hash(REPO_ROOT)
+    assert [v for v in repo_rec["violations"] if not str(v).startswith("registry.ts ")] == []
+
+    sums_lines = [
+        ln.strip()
+        for ln in (REPO_ROOT / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    assert len(sums_lines) == repo_rec["sha256_count"]
+    listed = set()
+    for ln in sums_lines:
+        digest, rel = ln.split(None, 1)
+        listed.add(rel)
+        target = REPO_ROOT / rel
+        assert target.is_file(), f"SHA256SUMS lists missing file: {rel}"
+        actual = hashlib.sha256(target.read_bytes()).hexdigest()
+        assert actual == digest, f"SHA256 mismatch on {rel}"
+    if (REPO_ROOT / ".git").exists():
+        ls = subprocess.run(["git", "-C", str(REPO_ROOT), "ls-files"], capture_output=True, text=True, check=True)
+        tracked = {ln.strip() for ln in ls.stdout.splitlines() if ln.strip() and ln.strip() != "SHA256SUMS.txt"}
+        assert tracked == listed, f"SHA256SUMS tracked drift: missing={tracked - listed}, extra={listed - tracked}"
 
 
 def test_security_md_budgets_hygiene_and_zero_leaks() -> None:

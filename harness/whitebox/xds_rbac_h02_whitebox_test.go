@@ -171,14 +171,14 @@ func TestWhiteboxH02_MixedCaseHeaderBypass(t *testing.T) {
 
 	// Clause 1: Mixed-case DENY "X-Role" MUST deny incoming lowercase "x-role": "admin".
 	if fc, err := parseConfig(buildDenyPolicyCfg("X-Role", "admin")); err != nil {
-		violations = append(violations, fmt.Sprintf("X-Role parseConfig error: %v", err))
+		t.Fatalf("POSITIVE_CONTROL_FAILED: H02 X-Role parseConfig error: %v", err)
 	} else if aerr := fc.(config).chainEngine.IsAuthorized(makeIncomingAuthzCtx("x-role", "admin")); aerr == nil {
 		violations = append(violations, "mixed-case DENY X-Role failed open on incoming x-role=admin")
 	}
 
 	// Clause 2: Mixed-case "Host" MUST rewrite to ":authority" and deny ":authority": "evil.local".
 	if fc, err := parseConfig(buildDenyPolicyCfg("Host", "evil.local")); err != nil {
-		violations = append(violations, fmt.Sprintf("Host parseConfig error: %v", err))
+		t.Fatalf("POSITIVE_CONTROL_FAILED: H02 Host parseConfig error: %v", err)
 	} else if aerr := fc.(config).chainEngine.IsAuthorized(makeIncomingAuthzCtx(":authority", "evil.local")); aerr == nil {
 		violations = append(violations, "mixed-case DENY Host failed open on incoming :authority=evil.local")
 	}

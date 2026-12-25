@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import io
 import json
@@ -26,8 +27,14 @@ LEAN_FORBIDDEN_RE = re.compile(
     r"\b(?:sorry|sorryAx|admit|native_decide|grind|unsafe|partial)\b"
     r"|@\[[^\]]*\b(?:implemented_by|extern)\b"
 )
-LEAN_AXIOM_DECL_RE = re.compile(r"^\s*(?:private\s+)?axiom\b", re.MULTILINE)
-LEAN_THEOREM_DECL_RE = re.compile(r"^\s*(private\s+)?(?:theorem|lemma)\s+([A-Za-z0-9_'.]+)", re.MULTILINE)
+_LEAN_MOD_PREFIX = (
+    r"(?:@\[[^\]]*\]\s*|(?:(?:private|protected|local|scoped|noncomputable|unsafe|partial)\s+))*"
+)
+LEAN_AXIOM_DECL_RE = re.compile(r"\baxiom\b")
+LEAN_THEOREM_DECL_RE = re.compile(
+    rf"^[ \t]*({_LEAN_MOD_PREFIX})(?:theorem|lemma)\s+([A-Za-z0-9_'.]+)",
+    re.MULTILINE,
+)
 
 GO_LINKNAME_RE = re.compile(r"//go:linkname\b")
 FORBIDDEN_GO_IMPORTS = {"unsafe", "C"}
@@ -133,7 +140,34 @@ def tokenize_go_and_directives(src: str) -> tuple[list[tuple[str, str]], list[st
             while i < n:
                 c = src[i]
                 if c == "\\" and i + 1 < n:
-                    buf.append(src[i + 1])
+                    nxt = src[i + 1]
+                    if nxt == "x" and i + 3 < n:
+                        try:
+                            buf.append(chr(int(src[i + 2 : i + 4], 16)))
+                            i += 4
+                            continue
+                        except ValueError:
+                            pass
+                    elif nxt == "u" and i + 5 < n:
+                        try:
+                            buf.append(chr(int(src[i + 2 : i + 6], 16)))
+                            i += 6
+                            continue
+                        except ValueError:
+                            pass
+                    elif nxt == "U" and i + 9 < n:
+                        try:
+                            buf.append(chr(int(src[i + 2 : i + 10], 16)))
+                            i += 10
+                            continue
+                        except ValueError:
+                            pass
+                    elif nxt in "01234567" and i + 3 < n and all(d in "01234567" for d in src[i + 1 : i + 4]):
+                        buf.append(chr(int(src[i + 1 : i + 4], 8)))
+                        i += 4
+                        continue
+                    simple_esc = {"a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v", "\\": "\\", '"': '"'}
+                    buf.append(simple_esc.get(nxt, nxt))
                     i += 2
                     continue
                 i += 1
@@ -207,13 +241,39 @@ def scan_go_forbidden(src: str) -> list[str]:
     return violations
 
 
-def strip_lean_comments_and_strings(src: str, preserve_strings: bool = False) -> str:
-    """Strip Lean -- and nested /- ... -/ comments while respecting string and single-line char literals."""
+def _strip_lean_range(
+    src: str,
+    start: int,
+    preserve_strings: bool,
+    stop_at_rbrace: bool = False,
+) -> tuple[str, int]:
+    """Scan Lean source stripping comments and non-interpolated string text while preserving `{...}` interpolations."""
     out: list[str] = []
-    i = 0
+    i = start
     n = len(src)
+    brace_depth = 0
     while i < n:
         ch = src[i]
+        if stop_at_rbrace:
+            if ch == "{":
+                brace_depth += 1
+                out.append(ch)
+                i += 1
+                continue
+            if ch == "}":
+                if brace_depth == 0:
+                    return "".join(out), i + 1
+                brace_depth -= 1
+                out.append(ch)
+                i += 1
+                continue
+        if ch == "«":
+            end_g = src.find("»", i + 1)
+            if end_g != -1:
+                span = src[i : end_g + 1]
+                out.append(span if preserve_strings else "«»" + ("\n" * span.count("\n")))
+                i = end_g + 1
+                continue
         if ch == "'" and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] in "_'")):
             end_idx = -1
             if i + 2 < n and src[i + 1] not in ("\\", "\n", "'") and src[i + 2] == "'":
@@ -224,7 +284,63 @@ def strip_lean_comments_and_strings(src: str, preserve_strings: bool = False) ->
                 out.append(src[i:end_idx] if preserve_strings else "''")
                 i = end_idx
                 continue
+        if ch == "r" and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] in "_'")):
+            j = i + 1
+            while j < n and src[j] == "#":
+                j += 1
+            hashes = j - (i + 1)
+            if hashes >= 1 and j < n and src[j] == '"':
+                closer = '"' + ("#" * hashes)
+                end_pos = src.find(closer, j + 1)
+                if end_pos != -1:
+                    raw_span = src[i : end_pos + len(closer)]
+                    if preserve_strings:
+                        out.append(raw_span)
+                    else:
+                        out.append('""' + ("\n" * raw_span.count("\n")))
+                    i = end_pos + len(closer)
+                    continue
         if ch == '"':
+            k = i - 1
+            while k >= 0 and src[k] in (" ", "\t"):
+                k -= 1
+            is_interp = k >= 1 and src[k] == "!" and (src[k - 1].isalnum() or src[k - 1] == "_")
+            if is_interp:
+                out.append(ch if preserve_strings else '""')
+                i += 1
+                while i < n:
+                    c = src[i]
+                    if c == "\\" and i + 1 < n:
+                        if preserve_strings:
+                            out.append(c)
+                            out.append(src[i + 1])
+                        i += 2
+                        continue
+                    if c == '"':
+                        if preserve_strings:
+                            out.append(c)
+                        i += 1
+                        break
+                    if c == "{":
+                        inner, next_i = _strip_lean_range(
+                            src, i + 1, preserve_strings=preserve_strings, stop_at_rbrace=True
+                        )
+                        if preserve_strings:
+                            out.append("{")
+                            out.append(inner)
+                            out.append("}")
+                        else:
+                            out.append(" {")
+                            out.append(inner)
+                            out.append("} ")
+                        i = next_i
+                        continue
+                    if preserve_strings:
+                        out.append(c)
+                    elif c == "\n":
+                        out.append("\n")
+                    i += 1
+                continue
             out.append(ch if preserve_strings else '""')
             i += 1
             while i < n:
@@ -237,6 +353,8 @@ def strip_lean_comments_and_strings(src: str, preserve_strings: bool = False) ->
                     continue
                 if preserve_strings:
                     out.append(c)
+                elif c == "\n":
+                    out.append("\n")
                 i += 1
                 if c == '"':
                     break
@@ -262,7 +380,13 @@ def strip_lean_comments_and_strings(src: str, preserve_strings: bool = False) ->
             continue
         out.append(ch)
         i += 1
-    return "".join(out)
+    return "".join(out), i
+
+
+def strip_lean_comments_and_strings(src: str, preserve_strings: bool = False) -> str:
+    """Strip Lean -- and nested /- ... -/ comments while respecting string, raw string, char, and s!"{...}" literals."""
+    text, _ = _strip_lean_range(src, 0, preserve_strings=preserve_strings, stop_at_rbrace=False)
+    return text
 
 
 def scan_lean_forbidden(src: str) -> list[str]:
@@ -275,41 +399,172 @@ def scan_lean_forbidden(src: str) -> list[str]:
     return violations
 
 
+def _extract_target_names(target: ast.AST) -> list[str]:
+    if isinstance(target, ast.Name):
+        return [target.id]
+    if isinstance(target, (ast.Tuple, ast.List)):
+        names: list[str] = []
+        for elt in target.elts:
+            names.extend(_extract_target_names(elt))
+        return names
+    return []
+
+
+def _iter_binding_pairs(target: ast.AST, value: ast.AST) -> list[tuple[str, ast.AST]]:
+    if isinstance(target, ast.Name):
+        return [(target.id, value)]
+    if isinstance(target, (ast.Tuple, ast.List)) and isinstance(value, (ast.Tuple, ast.List)):
+        if len(target.elts) == len(value.elts):
+            pairs: list[tuple[str, ast.AST]] = []
+            for t_elt, v_elt in zip(target.elts, value.elts, strict=True):
+                pairs.extend(_iter_binding_pairs(t_elt, v_elt))
+            return pairs
+    return []
+
+
+def _resolve_forbidden_expr(
+    expr: ast.AST,
+    builtins_aliases: set[str],
+    forbidden_func_aliases: dict[str, str],
+) -> str | None:
+    if isinstance(expr, ast.Name):
+        if expr.id in FORBIDDEN_PY_CALLS:
+            return expr.id
+        return forbidden_func_aliases.get(expr.id)
+    if (
+        isinstance(expr, ast.Attribute)
+        and isinstance(expr.value, ast.Name)
+        and expr.value.id in builtins_aliases
+        and expr.attr in FORBIDDEN_PY_CALLS
+    ):
+        return expr.attr
+    if (
+        isinstance(expr, ast.Subscript)
+        and isinstance(expr.slice, ast.Constant)
+        and isinstance(expr.slice.value, str)
+        and expr.slice.value in FORBIDDEN_PY_CALLS
+    ):
+        if isinstance(expr.value, ast.Name) and expr.value.id in builtins_aliases:
+            return expr.slice.value
+        if (
+            isinstance(expr.value, ast.Attribute)
+            and expr.value.attr == "__dict__"
+            and isinstance(expr.value.value, ast.Name)
+            and expr.value.value.id in builtins_aliases
+        ):
+            return expr.slice.value
+    return None
+
+
 def scan_python_forbidden(src: str) -> list[str]:
-    """Zero-exemption Python tokenize scanner catching eval/exec/__import__/ctypes outside strings/comments."""
+    """Zero-exemption Python AST scanner catching eval/exec/__import__ (incl. builtins.*) and ctypes imports."""
     violations: list[str] = []
     try:
-        tokens = [
-            tok
-            for tok in tokenize.generate_tokens(io.StringIO(src).readline)
-            if tok.type not in (
-                tokenize.COMMENT,
-                tokenize.STRING,
-                tokenize.NL,
-                tokenize.NEWLINE,
-                tokenize.INDENT,
-                tokenize.DEDENT,
-                tokenize.ENCODING,
-                tokenize.ENDMARKER,
-            )
-        ]
-    except tokenize.TokenError:
-        return ["python_tokenize_error"]
+        tree = ast.parse(src)
+    except SyntaxError:
+        return ["python_syntax_error"]
 
-    for idx, tok in enumerate(tokens):
-        if tok.type == tokenize.NAME and tok.string in FORBIDDEN_PY_CALLS:
-            prev_is_dot = idx > 0 and tokens[idx - 1].type == tokenize.OP and tokens[idx - 1].string == "."
-            next_is_lparen = idx + 1 < len(tokens) and tokens[idx + 1].type == tokenize.OP and tokens[idx + 1].string == "("
-            if not prev_is_dot and next_is_lparen:
-                violations.append(f"forbidden_python_call:{tok.string}")
+    builtins_aliases: set[str] = {"builtins", "__builtins__"}
+    importlib_aliases: set[str] = {"importlib"}
+    import_module_aliases: set[str] = set()
+    forbidden_func_aliases: dict[str, str] = {}
+    bindings: list[tuple[str, ast.AST]] = []
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root_mod = alias.name.split(".", 1)[0]
+                if root_mod in FORBIDDEN_PY_MODULES:
+                    violations.append(f"forbidden_python_import:{alias.name}")
+                if alias.name == "builtins":
+                    builtins_aliases.add(alias.asname or "builtins")
+                if alias.name == "importlib":
+                    importlib_aliases.add(alias.asname or "importlib")
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ""
+            root_mod = mod.split(".", 1)[0] if mod else ""
+            if root_mod in FORBIDDEN_PY_MODULES:
+                violations.append(f"forbidden_python_import:{mod}")
+            elif mod == "builtins":
+                for alias in node.names:
+                    if alias.name in FORBIDDEN_PY_CALLS:
+                        local_name = alias.asname or alias.name
+                        forbidden_func_aliases[local_name] = alias.name
+                        violations.append(f"forbidden_python_import:builtins.{alias.name}")
+            elif mod == "importlib":
+                for alias in node.names:
+                    if alias.name == "import_module":
+                        import_module_aliases.add(alias.asname or "import_module")
+        elif isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                bindings.extend(_iter_binding_pairs(tgt, node.value))
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            bindings.extend(_iter_binding_pairs(node.target, node.value))
+
+    changed = True
+    while changed:
+        changed = False
+        for name, val in bindings:
+            if isinstance(val, ast.Name) and val.id in builtins_aliases and name not in builtins_aliases:
+                builtins_aliases.add(name)
+                changed = True
+            if isinstance(val, ast.Name) and val.id in importlib_aliases and name not in importlib_aliases:
+                importlib_aliases.add(name)
+                changed = True
+            if (
+                (isinstance(val, ast.Name) and val.id in import_module_aliases)
+                or (
+                    isinstance(val, ast.Attribute)
+                    and val.attr == "import_module"
+                    and isinstance(val.value, ast.Name)
+                    and val.value.id in importlib_aliases
+                )
+            ) and name not in import_module_aliases:
+                import_module_aliases.add(name)
+                changed = True
+            resolved = _resolve_forbidden_expr(val, builtins_aliases, forbidden_func_aliases)
+            if resolved and name not in forbidden_func_aliases:
+                forbidden_func_aliases[name] = resolved
+                changed = True
+
+    def _check_import_module_args(call: ast.Call) -> None:
+        mod_arg: ast.AST | None = call.args[0] if call.args else None
+        if mod_arg is None:
+            for kw in call.keywords:
+                if kw.arg == "name":
+                    mod_arg = kw.value
+                    break
         if (
-            tok.type == tokenize.NAME
-            and tok.string in ("import", "from")
-            and idx + 1 < len(tokens)
-            and tokens[idx + 1].type == tokenize.NAME
-            and tokens[idx + 1].string in FORBIDDEN_PY_MODULES
+            isinstance(mod_arg, ast.Constant)
+            and isinstance(mod_arg.value, str)
+            and mod_arg.value.split(".", 1)[0] in FORBIDDEN_PY_MODULES
         ):
-            violations.append(f"forbidden_python_import:{tokens[idx + 1].string}")
+            violations.append(f"forbidden_python_import:{mod_arg.value}")
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            func = node.func
+            resolved_func = _resolve_forbidden_expr(func, builtins_aliases, forbidden_func_aliases)
+            if resolved_func:
+                prefix = "builtins." if not isinstance(func, ast.Name) else ""
+                violations.append(f"forbidden_python_call:{prefix}{resolved_func}")
+            elif isinstance(func, ast.Name):
+                if func.id in import_module_aliases:
+                    _check_import_module_args(node)
+                elif func.id == "getattr" and len(node.args) >= 2:
+                    a0, a1 = node.args[0], node.args[1]
+                    if (
+                        isinstance(a0, ast.Name)
+                        and a0.id in builtins_aliases
+                        and isinstance(a1, ast.Constant)
+                        and isinstance(a1.value, str)
+                        and a1.value in FORBIDDEN_PY_CALLS
+                    ):
+                        violations.append(f"forbidden_python_call:builtins.{a1.value}")
+            elif isinstance(func, ast.Attribute):
+                if func.attr == "import_module":
+                    _check_import_module_args(node)
+
     return violations
 
 
@@ -349,7 +604,8 @@ def count_lean_theorems(src: str) -> tuple[int, int]:
     pub = 0
     priv = 0
     for m in LEAN_THEOREM_DECL_RE.finditer(stripped):
-        if m.group(1):
+        mods = m.group(1) or ""
+        if re.search(r"\bprivate\b", mods):
             priv += 1
         else:
             pub += 1
@@ -571,6 +827,13 @@ def run_self_test() -> dict:
     ]
     checks["reject_compact_go_unsafe_and_cgo_import"] = all(len(scan_go_forbidden(s)) > 0 for s in compact_samples)
 
+    go_escaped_samples = [
+        'package p\nimport "\\x75nsafe"\n',
+        'package p\nimport "\\u0075nsafe"\n',
+        'package p\nimport "\\x43"\n',
+    ]
+    checks["reject_go_escaped_unsafe_and_cgo_import"] = all(len(scan_go_forbidden(s)) > 0 for s in go_escaped_samples)
+
     go_clean = 'package p\n// unsafe comment\nconst msg = "import \\"unsafe\\" inside string"\nconst raw = `/* backtick */ import "C"`\n'
     checks["accept_clean_go_with_comment_and_string_mentions"] = len(scan_go_forbidden(go_clean)) == 0
 
@@ -601,6 +864,74 @@ def run_self_test() -> dict:
 
     py_eval_sample = 'x = "eval(1) inside string"\ny = eval("1+1")\n'
     checks["reject_python_eval_after_string_literal"] = len(scan_python_forbidden(py_eval_sample)) > 0
+
+    checks["reject_python_multi_import_ctypes"] = any(
+        "ctypes" in v for v in scan_python_forbidden("import os, ctypes\n")
+    )
+
+    builtins_samples = [
+        'import builtins\nbuiltins.eval("1+1")\n',
+        'import builtins\nbuiltins.exec("x = 1")\n',
+        'import builtins\nbuiltins.__import__("os")\n',
+        'import builtins as b\nb.eval("1")\n',
+        'from builtins import eval as ev\nev("1")\n',
+        '__builtins__["exec"]("x = 1")\n',
+        'import builtins\nb = builtins\nb.eval("1+1")\n',
+        'import builtins\nbuiltins.__dict__["eval"]("1+1")\n',
+        'f: object = eval\nf("1+1")\n',
+        '(e,) = (eval,)\ne("1+1")\n',
+        'a = eval\nb = a\nb("1+1")\n',
+    ]
+    checks["reject_python_builtins_eval_exec_import"] = all(
+        len(scan_python_forbidden(s)) > 0 for s in builtins_samples
+    )
+
+    py_importlib_samples = [
+        'from importlib import import_module\nimport_module("ctypes")\n',
+        'import importlib\nimportlib.import_module(name="ctypes")\n',
+    ]
+    checks["reject_python_importlib_ctypes"] = all(
+        len(scan_python_forbidden(s)) > 0 for s in py_importlib_samples
+    )
+
+    py_clean_sample = 's = "import os, ctypes; builtins.eval(1)"\nobj.eval()\n'
+    checks["accept_clean_python_method_eval_and_strings"] = len(scan_python_forbidden(py_clean_sample)) == 0
+
+    lean_mod_axioms = [
+        "protected axiom bad1 : False\n",
+        "local axiom bad2 : False\n",
+        "@[simp] axiom bad3 : False\n",
+        '@[inline] protected private axiom bad4 : Nat\n',
+        "namespace X axiom bad5 : False end X\n",
+    ]
+    checks["reject_lean_modifier_and_attr_axiom"] = all(
+        "forbidden_lean_axiom_decl" in scan_lean_forbidden(s) for s in lean_mod_axioms
+    )
+
+    lean_french_quote = 'def «"» : Nat := 0\ntheorem evil : False := sorry\n'
+    checks["reject_lean_sorry_after_french_quote_ident"] = len(scan_lean_forbidden(lean_french_quote)) > 0
+
+    lean_interp_samples = [
+        'def bad : String := s!"val={sorry}"\n',
+        'def bad_ws : String := s! "{(sorry : Nat)}"\n',
+        'def bad2 : String := m!"nested {s!"inner {admit}"}"\n',
+        'def bad3 : String := r#"\\"# ++ sorry\n',
+    ]
+    checks["reject_lean_interpolated_string_sorry"] = all(
+        len(scan_lean_forbidden(s)) > 0 for s in lean_interp_samples
+    )
+
+    lean_interp_clean = 'def ok : String := s!"sorry literal {1 + 1} and \\{sorry}"\ndef r : String := r#"sorry"#\n'
+    checks["accept_clean_lean_interpolated_string_literal"] = len(scan_lean_forbidden(lean_interp_clean)) == 0
+
+    lean_mod_theorems = (
+        "@[simp] theorem t1 : True := trivial\n"
+        "protected theorem t2 : True := trivial\n"
+        "local lemma t3 : True := trivial\n"
+        "@[simp] private theorem t4 : True := trivial\n"
+        "private\ntheorem t5 : True := trivial\n"
+    )
+    checks["count_lean_protected_local_attr_theorems"] = count_lean_theorems(lean_mod_theorems) == (3, 2)
 
     with tempfile.TemporaryDirectory(prefix="trust_audit_ag_") as td:
         tmp = pathlib.Path(td)
