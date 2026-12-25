@@ -6,6 +6,8 @@
 
 # GrpcGoCodeCert (`v1.0.0`)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25635936.svg)](https://doi.org/10.5281/zenodo.25635936)
+
 Machine-checked **Pure-Init Lean 4.37.0** real-code formal verification of [`grpc/grpc-go v1.86.0`](https://github.com/grpc/grpc-go/tree/v1.86.0) (commit `a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a`, `Apache-2.0`), covering **6 historical CVEs/GHSAs (`H01`–`H06`)** and **2 message/metadata boundary mutants (`M01`–`M02`)**, paired with **112/112 live Pure-Go (`CGO_ENABLED=0`) parity vectors (`r = 1.0`)**, **8/8 isolated TempDir CVE-reintroduction catches**, vendored **`ConstellationCore v1.5.0`** (`PIN_VERIFIED`, `0` duplicates), and **Palomar 5-kernel replay (`KERNEL_PARANOID`)**.
 
 ## Headline Verification Metrics
