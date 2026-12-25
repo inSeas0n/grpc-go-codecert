@@ -4,8 +4,11 @@ type: software
 title: "GrpcGoCodeCert: Pure-Init Lean 4.37.0 Real-Code Formal Verification of grpc-go v1.86.0"
 version: "1.0.1"
 date-released: "2026-12-25"
-doi: "10.5281/zenodo.25635935"
+doi: "10.5281/zenodo.25638100"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25638100"
+    description: "Zenodo archival DOI for v1.0.1 release"
   - type: doi
     value: "10.5281/zenodo.25635935"
     description: "Zenodo concept DOI representing all versions (latest release; v1.0.1 version DOI pending mint)"
