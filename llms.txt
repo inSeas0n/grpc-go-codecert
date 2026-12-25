@@ -1,6 +1,7 @@
 # GrpcGoCodeCert (`v1.0.0`)
 
 > Pure-Init Lean 4.37.0 real-code formal verification of `grpc/grpc-go v1.86.0` (`a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a`, `Apache-2.0`) across 6 historical CVEs/GHSAs (`H01`–`H06`) and 2 boundary mutants (`M01`–`M02`).
+> DOI (`v1.0.0`): https://doi.org/10.5281/zenodo.25635936 | Concept: https://doi.org/10.5281/zenodo.25635935
 
 ## Verified Highlights
 - **Lean 4.37.0 Pure-Init Tower:** 74 public project theorems (`71 []` + `3 [propext]`, 0 Mathlib, 0 `Classical.choice`, 0 `Quot.sound`, 0 `sorryAx`), 88 project-owned total, 393 repo-wide with vendored `ConstellationCore v1.5.0` (6 pillars, `PIN_VERIFIED`, 0 duplicates).
