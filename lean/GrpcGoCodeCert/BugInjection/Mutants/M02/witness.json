@@ -1,0 +1,17 @@
+{
+  "bug_id": "M02",
+  "category": "mutant",
+  "advisory_id": "GRPC-GO-MUTANT-M02-METADATA-NUL-CRLF",
+  "ghsa_id": null,
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "target_files": [
+    "internal/metadata/metadata.go"
+  ],
+  "patch": "patches/M02.diff",
+  "patch_sha256": "41308142bfd3ea14a2c060ede012fa6e38c246d93dfb1c3c82376c290ca34ad5",
+  "lean_file": "lean/GrpcGoCodeCert/BugInjection/Mutants/M02/Disproof.lean",
+  "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Mutants.M02.m02_mutated_violates_spec",
+  "witness_token": "WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS"
+}

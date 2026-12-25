@@ -1,0 +1,82 @@
+version: "v0.4"
+project:
+  name: "GrpcGoCodeCert"
+  title: "GrpcGoCodeCert: Pure-Init Lean 4.37.0 Real-Code Formal Verification of grpc-go v1.86.0"
+  version: "1.0.0"
+  repository: "https://github.com/inSeas0n/grpc-go-codecert"
+  license: "MIT"
+  authors:
+    - name: "Jordan D. Endres"
+      orcid: "0009-0007-1081-324X"
+      website: "https://jordanendres.com"
+  description: >-
+    Machine-checked Pure-Init Lean 4.37.0 formal verification of 6 historical CVEs/GHSAs (H01-H06)
+    and 2 message/metadata boundary mutants (M01-M02) in grpc/grpc-go v1.86.0 (commit
+    a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a), paired with 112/112 live Pure-Go (CGO_ENABLED=0)
+    parity vectors, 8/8 isolated TempDir CVE-reintroduction catches, vendored ConstellationCore
+    v1.5.0 (Protocol, ByteSec, CertComb, WireJson, PairwiseWitness, CryptoPrim), and Palomar 5-kernel replay.
+classification:
+  domain: "software-verification"
+  subdomains:
+    - "rpc-protocol-security"
+    - "http2-transport-security"
+    - "xds-rbac-authorization"
+  proof_assistant: "Lean 4"
+  lean_version: "4.37.0"
+  mathlib_used: false
+  pure_init: true
+sources:
+  - title: "grpc-go v1.86.0 (The Go language implementation of gRPC)"
+    url: "https://github.com/grpc/grpc-go/tree/v1.86.0"
+    type: "software"
+  - title: "The Lean 4 Theorem Prover and Programming Language"
+    url: "https://doi.org/10.1007/978-3-030-79876-5_37"
+    type: "paper"
+related_formalizations:
+  - name: "ConstellationCore v1.5.0 (Pure-Init Verified Canon)"
+    url: "https://github.com/inSeas0n/constellation-core"
+    relationship: "builds-on"
+  - name: "Palomar Multi-Kernel Formalization Convention (arXiv:2611.21749)"
+    url: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+automation:
+  lake_dir: "lean"
+  challenge_file: "lean/Challenge.lean"
+  comparator_file: "comparator.json"
+  build_command: "cd lean && lake build"
+  verification_command: "cd lean && lake build && lake env lean -D warningAsError=true -D warn.sorry=true --run EmitGoldenVectors.lean --stdout | diff -u ../artifacts/golden_vectors.json -"
+  lean_pos_files: 38
+  lean_neg_files: 10
+  golden_vectors: 112
+status:
+  sorry_count: 0
+  axioms_allowed:
+    - "propext"
+  main_results:
+    - declaration: "GrpcGoCodeCert.Proofs.h01_validMethodPath_sound"
+      file: "lean/GrpcGoCodeCert/Proofs/AuthzRoutingProofs.lean"
+      description: "H01 (CVE-2026-33186): (*Server).handleStream enforces mandatory leading '/' and service/method separator on :path."
+    - declaration: "GrpcGoCodeCert.Proofs.h02_normalizeRbacHeader_sound"
+      file: "lean/GrpcGoCodeCert/Proofs/AuthzRoutingProofs.lean"
+      description: "H02 (CVE-2026-84303): xDS RBAC normalizeHeaderMatcher lowercases keys, blocks :scheme/grpc-*, and maps host to :authority."
+    - declaration: "GrpcGoCodeCert.Proofs.h03_recvBufSys_all_reachable_bounded"
+      file: "lean/GrpcGoCodeCert/Proofs/TransportFlowProofs.lean"
+      description: "H03 (CVE-2026-84304): Operational recvBuffer compaction bounds fragmented HTTP/2 DATA backlog heap at compactionThreshold=58368."
+    - declaration: "GrpcGoCodeCert.Proofs.h04_checkAuthorityHeaders_sound"
+      file: "lean/GrpcGoCodeCert/Proofs/AuthzRoutingProofs.lean"
+      description: "H04 (CVE-2026-84445): http2Server.operateHeaders enforces unambiguous :authority/host and rejects missing both before xDS routing."
+    - declaration: "GrpcGoCodeCert.Proofs.h05_tapSys_all_reachable_safe"
+      file: "lean/GrpcGoCodeCert/Proofs/TransportFlowProofs.lean"
+      description: "H05 (GHSA-c8wq-grc8-qgrw): Deferred s.cancel() on unregistered stream exits guarantees zero leaked deadline timers under InTapHandle."
+    - declaration: "GrpcGoCodeCert.Proofs.h06_rapidResetSys_all_reachable_safe"
+      file: "lean/GrpcGoCodeCert/Proofs/TransportFlowProofs.lean"
+      description: "H06 (CVE-2023-44487): serveStreams streamQuota bounds concurrent RPC handler goroutines by MaxConcurrentStreams under Rapid Reset."
+    - declaration: "GrpcGoCodeCert.Proofs.m01_recvMsgHeaderValid_sound"
+      file: "lean/GrpcGoCodeCert/Proofs/WireMetadataProofs.lean"
+      description: "M01: (*parser).recvMsg enforces 5-byte BE32 frame header flag and len <= MaxRecvMsgSize."
+    - declaration: "GrpcGoCodeCert.Proofs.m02_validatePair_sound"
+      file: "lean/GrpcGoCodeCert/Proofs/WireMetadataProofs.lean"
+      description: "M02: internal/metadata.ValidatePair enforces non-empty key and printable ASCII [0x20..0x7E] values (zero NUL/CRLF)."
+    - declaration: "GrpcGoCodeCert.Proofs.master_grpc_go_v1860_security_safe"
+      file: "lean/GrpcGoCodeCert/Proofs/CompositionProofs.lean"
+      description: "End-to-end universal composition of all 8 verified grpc/grpc-go v1.86.0 authz, transport, flow-control, and framing invariants."

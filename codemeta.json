@@ -1,0 +1,37 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "GrpcGoCodeCert",
+  "version": "1.0.0",
+  "description": "Machine-checked Pure-Init Lean 4.37.0 real-code formal verification of grpc/grpc-go v1.86.0 across 6 historical CVEs/GHSAs (H01-H06) and 2 message/metadata boundary mutants (M01-M02), consuming ConstellationCore v1.5.0 across 6 pillars with 112/112 Pure-Go parity (r = 1.0), 8/8 isolated TempDir CVE-reintroduction, and Palomar 5-kernel replay.",
+  "datePublished": "2026-12-25",
+  "dateModified": "2026-12-25",
+  "license": "https://spdx.org/licenses/MIT",
+  "codeRepository": "https://github.com/inSeas0n/grpc-go-codecert",
+  "url": "https://jordanendres.com",
+  "programmingLanguage": [
+    "Lean 4",
+    "Go",
+    "Python"
+  ],
+  "keywords": [
+    "formal-verification",
+    "lean4",
+    "grpc-go",
+    "http2",
+    "xds-rbac",
+    "go",
+    "palomar",
+    "cve-reintroduction"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-1081-324X",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com",
+      "url": "https://jordanendres.com"
+    }
+  ]
+}

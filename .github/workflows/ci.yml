@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CUDA_VISIBLE_DEVICES: "-1"
+  CONNECTOME_DISABLE_LEDGER: "1"
+  HIPPO_TELEMETRY: "0"
+  PYTHONUTF8: "1"
+  ELAN_NO_UPDATE: "1"
+  CGO_ENABLED: "0"
+  GOTOOLCHAIN: "local"
+  GOWORK: "off"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA256SUMS and LF hygiene
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Set up Go 1.27.4
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+          cache: false
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install elan and Lean 4.37.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Pure-Init Lean 4.37.0 proof tower and verify 112 golden vectors
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd lean
+          lake build
+          lake env lean -D warningAsError=true -D warn.sorry=true --run EmitGoldenVectors.lean --stdout | diff -u ../artifacts/golden_vectors.json -
+
+      - name: Verify 10/10 negative Lean controls fail closed (rc=1)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd lean
+          for f in neg/neg_*.lean; do
+            if lake env lean -D warningAsError=true -D warn.sorry=true "$f"; then
+              echo "ERROR: negative control unexpectedly succeeded: $f"
+              exit 1
+            fi
+          done
+
+      - name: Shallow-clone immutable grpc-go v1.86.0 pin and warm GOMODCACHE
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p third_party
+          git clone --depth 1 --branch v1.86.0 https://github.com/grpc/grpc-go.git third_party/grpc-go
+          test "$(git -C third_party/grpc-go rev-parse HEAD)" = "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a"
+          (cd third_party/grpc-go && go mod download)
+          (cd harness && go mod download)
+
+      - name: Run Layer-1A exported Pure-Go parity and witness tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd harness
+          GOPROXY=off go test -mod=readonly -v -count=1 .
+
+      - name: Run Layer-1B white-box parity and Layer-2 8/8 isolated TempDir CVE-reintro
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m scripts.run_cve_reintro . --spec artifacts/cve_reintro_spec.json --pretty
+
+      - name: Run Dual-TCB self-test, boundary audit, verify_all, pytest, and ruff
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m scripts.trust_audit self-test --pretty
+          python3 -m scripts.trust_audit boundary . --pretty
+          python3 -m scripts.audit_live_grpc_go . --pretty
+          python3 scripts/verify_all.py --strict --pretty
+          uv run --no-project --with pytest --with pyyaml pytest tests/ -v -p no:cacheprovider
+          uv run --no-project --with ruff ruff check --no-cache scripts/ tests/

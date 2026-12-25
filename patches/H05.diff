@@ -1,0 +1,27 @@
+--- a/internal/transport/http2_server.go
++++ b/internal/transport/http2_server.go
+@@ -538,15 +538,7 @@
+ 		s.ctx, s.cancel = context.WithCancel(ctx)
+ 	}
+ 
+-	// Until the stream is registered in activeStreams (after which
+-	// closeStream and finishStream own its cleanup), every return must cancel
+-	// s.ctx so the deadline timer and context are released.
+-	streamRegistered := false
+-	defer func() {
+-		if !streamRegistered {
+-			s.cancel()
+-		}
+-	}()
++	// Reverted GHSA-c8wq-grc8-qgrw: unregistered early returns no longer cancel s.ctx.
+ 
+ 	// Attach the received metadata to the context.
+ 	if len(mdata) > 0 {
+@@ -601,7 +593,6 @@
+ 	}
+ 
+ 	t.activeStreams[streamID] = s
+-	streamRegistered = true
+ 	if len(t.activeStreams) == 1 {
+ 		t.idle = time.Time{}
+ 	}

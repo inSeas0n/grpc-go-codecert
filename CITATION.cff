@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use GrpcGoCodeCert in academic or security-engineering work, please cite it as below."
+type: software
+title: "GrpcGoCodeCert: Pure-Init Lean 4.37.0 Real-Code Formal Verification of grpc-go v1.86.0"
+version: "1.0.0"
+date-released: "2026-12-25"
+license: MIT
+repository-code: "https://github.com/inSeas0n/grpc-go-codecert"
+url: "https://jordanendres.com"
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    email: "jdendres93@gmail.com"
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+    website: "https://jordanendres.com"
+abstract: >-
+  Pure-Init Lean 4.37.0 real-code formal verification of grpc/grpc-go v1.86.0 across
+  6 historical CVEs/GHSAs (H01-H06, 2023-2026) and 2 message/metadata boundary mutants (M01-M02),
+  backed by 74 public project theorems (71 [] + 3 [propext], 0 Classical.choice), 5/5 Palomar
+  multi-kernel replay (43 pins), 112/112 live Pure-Go (CGO_ENABLED=0) parity vectors (Pearson
+  r = 1.0, ALPN h2 TLS positive control), 8/8 isolated TempDir CVE-reintroduction catches,
+  vendored ConstellationCore v1.5.0 (6 pillars), and 0.5533% project-owned Tier-1 Dual-TCB
+  (32 / 5,783 LOC).
+keywords:
+  - formal-verification
+  - lean4
+  - grpc-go
+  - http2
+  - xds-rbac
+  - go
+  - palomar

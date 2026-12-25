@@ -1,0 +1,91 @@
+{
+  "schema_version": "codecert-bench-seeds-v1",
+  "project": "GrpcGoCodeCert",
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "core_cve_overlap_count": 0,
+  "core_file_overlap_count": 0,
+  "seed_count": 4,
+  "seeds": [
+    {
+      "seed_id": "seed-go-s1-grpc-go-inflow-window-bound",
+      "slot": "S1",
+      "advisory_id": "GRPC-GO-HARDENING-S1-INFLOW-WINDOW",
+      "ghsa_id": null,
+      "upstream_repo": "https://github.com/grpc/grpc-go",
+      "upstream_tag": "v1.86.0",
+      "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+      "language": "go",
+      "target_files": [
+        "internal/transport/flowcontrol.go"
+      ],
+      "target_symbols": [
+        "inFlow",
+        "maybeAdjust",
+        "onData",
+        "onRead"
+      ],
+      "summary": "Verify inbound stream flow-control window adjustments never exceed HTTP/2 maxWindowSize (2^31 - 1) and reject data exceeding limit + delta."
+    },
+    {
+      "seed_id": "seed-go-s2-grpc-go-http-connect-proxy",
+      "slot": "S2",
+      "advisory_id": "GRPC-GO-HARDENING-S2-HTTP-PROXY",
+      "ghsa_id": null,
+      "upstream_repo": "https://github.com/grpc/grpc-go",
+      "upstream_tag": "v1.86.0",
+      "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+      "language": "go",
+      "target_files": [
+        "internal/transport/proxy.go"
+      ],
+      "target_symbols": [
+        "doHTTPConnectHandshake",
+        "basicAuth",
+        "sendHTTPRequest"
+      ],
+      "summary": "Verify HTTP CONNECT proxy tunnel handshake enforces non-200 failure rejection and exact Proxy-Authorization basic auth framing."
+    },
+    {
+      "seed_id": "seed-go-s3-grpc-go-authz-rbac-translator",
+      "slot": "S3",
+      "advisory_id": "GRPC-GO-HARDENING-S3-AUTHZ-TRANSLATOR",
+      "ghsa_id": null,
+      "upstream_repo": "https://github.com/grpc/grpc-go",
+      "upstream_tag": "v1.86.0",
+      "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+      "language": "go",
+      "target_files": [
+        "authz/rbac_translator.go"
+      ],
+      "target_symbols": [
+        "translatePolicy",
+        "unsupportedHeader",
+        "parseHeaders",
+        "parsePaths"
+      ],
+      "summary": "Verify JSON authorization policy translator rejects unsupported pseudo/grpc- headers and compiles fail-closed ALLOW/DENY RBAC rules."
+    },
+    {
+      "seed_id": "seed-go-s4-grpc-go-tls-authority-alpn",
+      "slot": "S4",
+      "advisory_id": "GRPC-GO-HARDENING-S4-TLS-AUTHORITY",
+      "ghsa_id": null,
+      "upstream_repo": "https://github.com/grpc/grpc-go",
+      "upstream_tag": "v1.86.0",
+      "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+      "language": "go",
+      "target_files": [
+        "credentials/tls.go"
+      ],
+      "target_symbols": [
+        "ValidateAuthority",
+        "ServerHandshake",
+        "ClientHandshake",
+        "applyDefaults"
+      ],
+      "summary": "Verify TLS transport credentials enforce ALPN h2, minimum TLS version defaults, and peer certificate authority verification."
+    }
+  ]
+}

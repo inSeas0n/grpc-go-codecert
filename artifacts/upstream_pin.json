@@ -1,0 +1,110 @@
+{
+  "schema_version": "upstream-pin-v1",
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "license": "Apache-2.0",
+  "language": "go",
+  "canonicalization": "lf_normalized_utf8_bytes",
+  "pinned_files_count": 16,
+  "files": [
+    {
+      "path": "LICENSE",
+      "lf_bytes": 11358,
+      "sha256_lf": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "SECURITY.md",
+      "lf_bytes": 200,
+      "sha256_lf": "ecfe6919e90d83a4fcfe2caf13e023d5c9260ba2c54c8b221ce0bcdabd710b77"
+    },
+    {
+      "path": "authz/rbac_translator.go",
+      "lf_bytes": 13047,
+      "sha256_lf": "f82fd19dde8203e64f1f2a3d62640136b2888e475156abf1ce2f13d4557d1ea5"
+    },
+    {
+      "path": "credentials/tls.go",
+      "lf_bytes": 11436,
+      "sha256_lf": "8f08b7d81dbef01c9349540bfd0ef43775c12bcba79a6319d20f14d190e4022f"
+    },
+    {
+      "path": "go.mod",
+      "lf_bytes": 1803,
+      "sha256_lf": "3e7f38564bf228902ed215bf57ae448c5c40ee22ba66eb2961a8d44b85fa4375"
+    },
+    {
+      "path": "go.sum",
+      "lf_bytes": 7309,
+      "sha256_lf": "bca694aa3764b19fbffac5b96f71027c67f9d253686ecfdd98be26ed7221d498"
+    },
+    {
+      "path": "internal/metadata/metadata.go",
+      "lf_bytes": 3740,
+      "sha256_lf": "dc817c99dcf0a4755b6a7f945916c775d103e8711a8b70be65cfdcd158afd53a"
+    },
+    {
+      "path": "internal/transport/flowcontrol.go",
+      "lf_bytes": 5656,
+      "sha256_lf": "480e23c800a6e32a2b03937cb335e177c2043a716b20ce8de557d84568dc1f6f"
+    },
+    {
+      "path": "internal/transport/http2_server.go",
+      "lf_bytes": 48998,
+      "sha256_lf": "2148d8f9d7c3cff0a92555a79afa1c8c2bb495894389d2a866c7b2aa10b9f2cd"
+    },
+    {
+      "path": "internal/transport/proxy.go",
+      "lf_bytes": 3625,
+      "sha256_lf": "af52f2bac21e4f70ec01fae9bad77391eb4d1b5b4f4307f1a963bf33bfa7b2a2"
+    },
+    {
+      "path": "internal/transport/transport.go",
+      "lf_bytes": 29111,
+      "sha256_lf": "0699f3d6ae3a85dda38bf25486eb550182e8ecaf17c779cb9799097a70bf8ac5"
+    },
+    {
+      "path": "internal/xds/httpfilter/rbac/rbac.go",
+      "lf_bytes": 9386,
+      "sha256_lf": "c36d1559b94d6f60b8c8f151889553ff87a5983846398eff1a4aeb544d9a8741"
+    },
+    {
+      "path": "internal/xds/matcher/matcher_header.go",
+      "lf_bytes": 8425,
+      "sha256_lf": "a4b8b41187e94a5e927b927d3c7c726c612c98d801c61249a5c01f5f1cd1e6d9"
+    },
+    {
+      "path": "internal/xds/server/routing.go",
+      "lf_bytes": 3422,
+      "sha256_lf": "09a0acbaf9339fb95ca06d8f003040adf7a79f38cea1bee88dd9fbc7e118cb78"
+    },
+    {
+      "path": "rpc_util.go",
+      "lf_bytes": 37854,
+      "sha256_lf": "e9092bdd7cc73e9eae1685c9f3983d8b9e6916ecfd7ccbd78e7d8a97f4ca39ed"
+    },
+    {
+      "path": "server.go",
+      "lf_bytes": 65760,
+      "sha256_lf": "18c0bfe3b29cb9f4f40f8479f9071e4ece5e4114c551b02b9604ef25e78e8266"
+    }
+  ],
+  "file_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "SECURITY.md": "ecfe6919e90d83a4fcfe2caf13e023d5c9260ba2c54c8b221ce0bcdabd710b77",
+    "authz/rbac_translator.go": "f82fd19dde8203e64f1f2a3d62640136b2888e475156abf1ce2f13d4557d1ea5",
+    "credentials/tls.go": "8f08b7d81dbef01c9349540bfd0ef43775c12bcba79a6319d20f14d190e4022f",
+    "go.mod": "3e7f38564bf228902ed215bf57ae448c5c40ee22ba66eb2961a8d44b85fa4375",
+    "go.sum": "bca694aa3764b19fbffac5b96f71027c67f9d253686ecfdd98be26ed7221d498",
+    "internal/metadata/metadata.go": "dc817c99dcf0a4755b6a7f945916c775d103e8711a8b70be65cfdcd158afd53a",
+    "internal/transport/flowcontrol.go": "480e23c800a6e32a2b03937cb335e177c2043a716b20ce8de557d84568dc1f6f",
+    "internal/transport/http2_server.go": "2148d8f9d7c3cff0a92555a79afa1c8c2bb495894389d2a866c7b2aa10b9f2cd",
+    "internal/transport/proxy.go": "af52f2bac21e4f70ec01fae9bad77391eb4d1b5b4f4307f1a963bf33bfa7b2a2",
+    "internal/transport/transport.go": "0699f3d6ae3a85dda38bf25486eb550182e8ecaf17c779cb9799097a70bf8ac5",
+    "internal/xds/httpfilter/rbac/rbac.go": "c36d1559b94d6f60b8c8f151889553ff87a5983846398eff1a4aeb544d9a8741",
+    "internal/xds/matcher/matcher_header.go": "a4b8b41187e94a5e927b927d3c7c726c612c98d801c61249a5c01f5f1cd1e6d9",
+    "internal/xds/server/routing.go": "09a0acbaf9339fb95ca06d8f003040adf7a79f38cea1bee88dd9fbc7e118cb78",
+    "rpc_util.go": "e9092bdd7cc73e9eae1685c9f3983d8b9e6916ecfd7ccbd78e7d8a97f4ca39ed",
+    "server.go": "18c0bfe3b29cb9f4f40f8479f9071e4ece5e4114c551b02b9604ef25e78e8266"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "bug_id": "M01",
+  "category": "mutant",
+  "advisory_id": "GRPC-GO-MUTANT-M01-MAX-RECV-MSG-SIZE",
+  "ghsa_id": null,
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "target_files": [
+    "rpc_util.go"
+  ],
+  "patch": "patches/M01.diff",
+  "patch_sha256": "dca33d4bc63785ae3249c380c98dcb40a9b98819e190f77cb25395d6be8f602a",
+  "lean_file": "lean/GrpcGoCodeCert/BugInjection/Mutants/M01/Disproof.lean",
+  "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Mutants.M01.m01_mutated_violates_spec",
+  "witness_token": "WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS"
+}

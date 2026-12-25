@@ -1,0 +1,147 @@
+{
+  "schema": "connectome.trust_audit.cve_reintro.v1",
+  "ok": true,
+  "passed": true,
+  "verdict": "PASS_ALL_BUGS_CAUGHT",
+  "repo_root": ".",
+  "total_cases": 8,
+  "passed_cases": 8,
+  "failed_cases": 0,
+  "live_repo_unchanged": true,
+  "cases": [
+    {
+      "case_id": "H01",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "passed": true,
+      "verdict": "PASS_BUG_CAUGHT",
+      "exit_code": 1,
+      "matched_tokens": [
+        "WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS",
+        "WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS"
+      ],
+      "missing_tokens": [],
+      "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS', 'WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS']",
+      "stdout_tail": "=== RUN   TestWitnessH01_PathLeadingSlashAuthzBypass\n    witness_exported_test.go:75: WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS: non-leading-slash :path bypassed guard (handlerExecuted=true grpc-status=0 msg=\"\")\n--- FAIL: TestWitnessH01_PathLeadingSlashAuthzBypass (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.082s\nFAIL",
+      "stderr_tail": ""
+    },
+    {
+      "case_id": "H02",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "passed": true,
+      "verdict": "PASS_BUG_CAUGHT",
+      "exit_code": 1,
+      "matched_tokens": [
+        "WITNESS_H02_XDS_RBAC_MIXED_CASE_HEADER_BYPASS",
+        "WITNESS_H02_XDS_RBAC_MIXED_CASE_HEADER_BYPASS"
+      ],
+      "missing_tokens": [],
+      "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_H02_XDS_RBAC_MIXED_CASE_HEADER_BYPASS', 'WITNESS_H02_XDS_RBAC_MIXED_CASE_HEADER_BYPASS']",
+      "stdout_tail": "C_MIXED_CASE_HEADER_BYPASS (4/4 clauses violated): [mixed-case DENY X-Role failed open on incoming x-role=admin mixed-case DENY Host failed open on incoming :authority=evil.local mixed-case :Scheme bypassed A41 validation mixed-case GRPC-Timeout bypassed A41 validation]\n--- FAIL: TestWhiteboxH02_MixedCaseHeaderBypass (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/xds/httpfilter/rbac\t0.103s\nFAIL",
+      "stderr_tail": ""
+    },
+    {
+      "case_id": "H03",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "passed": true,
+      "verdict": "PASS_BUG_CAUGHT",
+      "exit_code": 1,
+      "matched_tokens": [
+        "WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM",
+        "WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM"
+      ],
+      "missing_tokens": [],
+      "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM', 'WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM']",
+      "stdout_tail": "=== RUN   TestWhiteboxH03_DataFragmentCompactionOOM\n    recv_buffer_h03_whitebox_test.go:134: WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM: 1025x1B fragments did not compact (backlogLen=1025, want 1)\n--- FAIL: TestWhiteboxH03_DataFragmentCompactionOOM (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/transport\t0.101s\nFAIL",
+      "stderr_tail": ""
+    },
+    {
+      "case_id": "H04",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "passed": true,
+      "verdict": "PASS_BUG_CAUGHT",
+      "exit_code": 1,
+      "matched_tokens": [
+        "WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED",
+        "WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED"
+      ],
+      "missing_tokens": [],
+      "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED', 'WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED']",
+      "stdout_tail": "-codecert/harness\t0.718s\nFAIL\n\n=== RUN   TestWhiteboxH04_XdsRoutingEmptyAuthorityGuard\n    xds_routing_h04_whitebox_test.go:63: WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED: RouteAndProcess panicked on empty :authority: runtime error: index out of range [0] with length 0\n--- FAIL: TestWhiteboxH04_XdsRoutingEmptyAuthorityGuard (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/xds/server\t0.162s\nFAIL",
+      "stderr_tail": ""
+    },
+    {
+      "case_id": "H05",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "passed": true,
+      "verdict": "PASS_BUG_CAUGHT",
+      "exit_code": 1,
+      "matched_tokens": [
+        "WITNESS_H05_INTAPHANDLE_CONTEXT_TIMER_LEAK",
+        "WITNESS_H05_INTAPHANDLE_CONTEXT_TIMER_LEAK"
+      ],
+      "missing_tokens": [],
+      "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_H05_INTAPHANDLE_CONTEXT_TIMER_LEAK', 'WITNESS_H05_INTAPHANDLE_CONTEXT_TIMER_LEAK']",
+      "stdout_tail": "=== RUN   TestWitnessH05_InTapHandleContextTimerLeak\n    witness_exported_test.go:204: WITNESS_H05_INTAPHANDLE_CONTEXT_TIMER_LEAK (2/2 clauses violated): [tap_error: streamCtx timer leaked (not cancelled) tap_done_ctx: streamCtx timer leaked (not cancelled)]\n--- FAIL: TestWitnessH05_InTapHandleContextTimerLeak (0.81s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.927s\nFAIL",
+      "stderr_tail": ""
+    },
+    {
+      "case_id": "H06",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "passed": true,
+      "verdict": "PASS_BUG_CAUGHT",
+      "exit_code": 1,
+      "matched_tokens": [
+        "WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS",
+        "WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS"
+      ],
+      "missing_tokens": [],
+      "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS', 'WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS']",
+      "stdout_tail": "=== RUN   TestWitnessH06_RapidResetHandlerQuotaBypass\n    witness_exported_test.go:275: WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS: peak concurrent handlers = 10 exceeded MaxConcurrentStreams = 2\n--- FAIL: TestWitnessH06_RapidResetHandlerQuotaBypass (0.15s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.297s\nFAIL",
+      "stderr_tail": ""
+    },
+    {
+      "case_id": "M01",
+      "category": "mutant",
+      "mode": "fail_detect",
+      "passed": true,
+      "verdict": "PASS_BUG_CAUGHT",
+      "exit_code": 1,
+      "matched_tokens": [
+        "WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS",
+        "WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS"
+      ],
+      "missing_tokens": [],
+      "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS', 'WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS']",
+      "stdout_tail": "=== RUN   TestWitnessM01_MaxRecvMsgSizeBoundaryBypass\n    witness_exported_test.go:326: WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS: oversized 1025 B payload bypassed MaxRecvMsgSize=1024 (err=<nil>)\n--- FAIL: TestWitnessM01_MaxRecvMsgSizeBoundaryBypass (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/grpc-go-codecert/harness\t0.120s\nFAIL",
+      "stderr_tail": ""
+    },
+    {
+      "case_id": "M02",
+      "category": "mutant",
+      "mode": "fail_detect",
+      "passed": true,
+      "verdict": "PASS_BUG_CAUGHT",
+      "exit_code": 1,
+      "matched_tokens": [
+        "WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS",
+        "WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS"
+      ],
+      "missing_tokens": [],
+      "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS', 'WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS']",
+      "stdout_tail": "=== RUN   TestWhiteboxM02_NulCrLfValidationBypass\n    metadata_m02_whitebox_test.go:117: WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS (3 clauses violated): [CRLF value accepted NUL value accepted TAB control byte accepted]\n--- FAIL: TestWhiteboxM02_NulCrLfValidationBypass (0.00s)\nFAIL\nFAIL\tgoogle.golang.org/grpc/internal/metadata\t0.714s\nFAIL",
+      "stderr_tail": ""
+    }
+  ],
+  "generated_utc": "2026-12-25T14:10:26Z",
+  "gpu_vram_mib": 0,
+  "read_only": true,
+  "receipt_written": false,
+  "receipt_path": null,
+  "write_blocked_reason": null
+}

@@ -1,0 +1,10 @@
+--- a/internal/transport/transport.go
++++ b/internal/transport/transport.go
+@@ -137,7 +137,6 @@
+ 		}
+ 	}
+ 	b.backlog = append(b.backlog, r)
+-	b.compactBacklogLocked(r)
+ }
+ 
+ func (b *recvBuffer) compactBacklogLocked(r recvMsg) {

@@ -1,0 +1,20 @@
+# Read-only upstream checkout (never committed)
+/third_party/
+
+# Lean 4 / Lake build artifacts
+/lean/.lake/
+
+# Python caches & virtualenvs
+/__pycache__/
+**/__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.ruff_cache/
+/.venv/
+/uv.lock
+
+# OS / temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

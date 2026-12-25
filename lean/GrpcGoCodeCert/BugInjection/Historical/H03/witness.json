@@ -1,0 +1,17 @@
+{
+  "bug_id": "H03",
+  "category": "historical_cve",
+  "advisory_id": "CVE-2026-84304",
+  "ghsa_id": "GHSA-vp52-pcj8-j9qc",
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "target_files": [
+    "internal/transport/transport.go"
+  ],
+  "patch": "patches/H03.diff",
+  "patch_sha256": "016051a251986acfbecebb144bd07234ea6dc98eec9805e86171ac528ec6ba4b",
+  "lean_file": "lean/GrpcGoCodeCert/BugInjection/Historical/H03/Disproof.lean",
+  "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Historical.H03.h03_reverted_violates_spec",
+  "witness_token": "WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM"
+}

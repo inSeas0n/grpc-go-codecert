@@ -1,0 +1,18 @@
+{
+  "bug_id": "H02",
+  "category": "historical_cve",
+  "advisory_id": "CVE-2026-84303",
+  "ghsa_id": "GHSA-qc2q-p7wx-3px3",
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "target_files": [
+    "internal/xds/httpfilter/rbac/rbac.go",
+    "internal/xds/matcher/matcher_header.go"
+  ],
+  "patch": "patches/H02.diff",
+  "patch_sha256": "fd82f5ff6289b96dfa8a9d5674bc46411829d7b6a6c7c0ab40f6dad9dfbe0509",
+  "lean_file": "lean/GrpcGoCodeCert/BugInjection/Historical/H02/Disproof.lean",
+  "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Historical.H02.h02_reverted_violates_spec",
+  "witness_token": "WITNESS_H02_XDS_RBAC_MIXED_CASE_HEADER_BYPASS"
+}

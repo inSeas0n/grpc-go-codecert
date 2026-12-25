@@ -1,0 +1,16 @@
+--- a/server.go
++++ b/server.go
+@@ -1562,10 +1562,9 @@
+ 		}
+ 	}
+ 
+-	sm, found := strings.CutPrefix(stream.Method(), "/")
+-	if !found {
+-		s.handleMalformedMethodName(stream, ti)
+-		return
++	sm := stream.Method()
++	if sm != "" && sm[0] == '/' {
++		sm = sm[1:]
+ 	}
+ 	pos := strings.LastIndex(sm, "/")
+ 	if pos == -1 {

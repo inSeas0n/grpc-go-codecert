@@ -1,0 +1,34 @@
+--- a/internal/xds/httpfilter/rbac/rbac.go
++++ b/internal/xds/httpfilter/rbac/rbac.go
+@@ -175,17 +175,13 @@
+ 	// grpc-java do, both to make it match and to keep the checks below from
+ 	// being evaded by the case of the name.
+ 	name := header.GetName()
+-	lowerName := strings.ToLower(name)
+-	if lowerName != name {
+-		header.Name = lowerName
+-	}
+-	if lowerName == ":scheme" {
++	if name == ":scheme" {
+ 		return fmt.Errorf("rbac: header matcher for %q is %q", name, ":scheme")
+ 	}
+-	if strings.HasPrefix(lowerName, "grpc-") {
++	if strings.HasPrefix(name, "grpc-") {
+ 		return fmt.Errorf("rbac: header matcher for %q starts with %q", name, "grpc-")
+ 	}
+-	if lowerName == "host" {
++	if name == "host" {
+ 		header.Name = ":authority"
+ 	}
+ 	return nil
+--- a/internal/xds/matcher/matcher_header.go
++++ b/internal/xds/matcher/matcher_header.go
+@@ -56,7 +56,7 @@
+ 
+ // NewHeaderExactMatcher returns a new HeaderExactMatcher.
+ func NewHeaderExactMatcher(key, exact string, invert bool) *HeaderExactMatcher {
+-	return &HeaderExactMatcher{key: strings.ToLower(key), exact: exact, invert: invert}
++	return &HeaderExactMatcher{key: key, exact: exact, invert: invert}
+ }
+ 
+ // Match returns whether the passed in HTTP Headers match according to the

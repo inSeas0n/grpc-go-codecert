@@ -1,0 +1,342 @@
+{
+  "schema_version": "grpc-go-cve-reintro-spec-v1",
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "language": "go",
+  "compiler": "go1.27.4 windows/amd64 (CGO_ENABLED=0 GOWORK=off GOPROXY=off -mod=readonly)",
+  "patch_cwd": "third_party/grpc-go",
+  "verifier_cwd": ".",
+  "timeout_sec": 300,
+  "copy_ignore": [
+    ".git",
+    ".lake",
+    ".github",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    "assets",
+    "comparator",
+    "docs",
+    "lean",
+    "Documentation"
+  ],
+  "cases": [
+    {
+      "case_id": "H01",
+      "id": "H01",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "advisory_id": "CVE-2026-33186",
+      "ghsa_id": "GHSA-p77j-4mvh-x3m3",
+      "target_file": "server.go",
+      "target_files": [
+        "server.go"
+      ],
+      "description": "Revert mandatory leading-'/' CutPrefix check in (*Server).handleStream (server.go:1565) allowing malformed :path authorization bypass.",
+      "patch": "patches/H01.diff",
+      "patch_sha256": "0ddf6886ff7dee90c8fd55b097d405238473383af3781931c8c7f5118888e830",
+      "patch_cwd": "third_party/grpc-go",
+      "witness_mode": "harness",
+      "test_regex": "^TestWitnessH01_PathLeadingSlashAuthzBypass$",
+      "wb_src": "",
+      "wb_pkg": "",
+      "wb_test_regex": "",
+      "verifier_cmd": [
+        "python",
+        "scripts/run_go_witness.py",
+        "--repo-root",
+        ".",
+        "--mode",
+        "harness",
+        "--test-regex",
+        "^TestWitnessH01_PathLeadingSlashAuthzBypass$"
+      ],
+      "verifier_cwd": ".",
+      "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Historical.H01.h01_reverted_violates_spec",
+      "expected_witness_token": "WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS",
+      "expected_tokens": [
+        "WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS"
+      ]
+    },
+    {
+      "case_id": "H02",
+      "id": "H02",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "advisory_id": "CVE-2026-84303",
+      "ghsa_id": "GHSA-qc2q-p7wx-3px3",
+      "target_file": "internal/xds/httpfilter/rbac/rbac.go",
+      "target_files": [
+        "internal/xds/httpfilter/rbac/rbac.go",
+        "internal/xds/matcher/matcher_header.go"
+      ],
+      "description": "Revert ASCII lowercasing in normalizeHeaderMatcher (internal/xds/httpfilter/rbac/rbac.go) and NewHeaderExactMatcher (internal/xds/matcher/matcher_header.go) causing mixed-case xDS RBAC DENY bypass and gRFC A41 validation evasion.",
+      "patch": "patches/H02.diff",
+      "patch_sha256": "fd82f5ff6289b96dfa8a9d5674bc46411829d7b6a6c7c0ab40f6dad9dfbe0509",
+      "patch_cwd": "third_party/grpc-go",
+      "witness_mode": "whitebox",
+      "test_regex": "^TestWhiteboxH02_MixedCaseHeaderBypass$",
+      "wb_src": "harness/whitebox/xds_rbac_h02_whitebox_test.go",
+      "wb_pkg": "internal/xds/httpfilter/rbac",
+      "wb_test_regex": "",
+      "verifier_cmd": [
+        "python",
+        "scripts/run_go_witness.py",
+        "--repo-root",
+        ".",
+        "--mode",
+        "whitebox",
+        "--test-regex",
+        "^TestWhiteboxH02_MixedCaseHeaderBypass$",
+        "--wb-src",
+        "harness/whitebox/xds_rbac_h02_whitebox_test.go",
+        "--wb-pkg",
+        "internal/xds/httpfilter/rbac"
+      ],
+      "verifier_cwd": ".",
+      "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Historical.H02.h02_reverted_violates_spec",
+      "expected_witness_token": "WITNESS_H02_XDS_RBAC_MIXED_CASE_HEADER_BYPASS",
+      "expected_tokens": [
+        "WITNESS_H02_XDS_RBAC_MIXED_CASE_HEADER_BYPASS"
+      ]
+    },
+    {
+      "case_id": "H03",
+      "id": "H03",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "advisory_id": "CVE-2026-84304",
+      "ghsa_id": "GHSA-vp52-pcj8-j9qc",
+      "target_file": "internal/transport/transport.go",
+      "target_files": [
+        "internal/transport/transport.go"
+      ],
+      "description": "Revert recvBuffer.compactBacklogLocked invocation in (*recvBuffer).put (internal/transport/transport.go:140) exposing fragmented 1-byte HTTP/2 DATA frame heap exhaustion.",
+      "patch": "patches/H03.diff",
+      "patch_sha256": "016051a251986acfbecebb144bd07234ea6dc98eec9805e86171ac528ec6ba4b",
+      "patch_cwd": "third_party/grpc-go",
+      "witness_mode": "whitebox",
+      "test_regex": "^TestWhiteboxH03_DataFragmentCompactionOOM$",
+      "wb_src": "harness/whitebox/recv_buffer_h03_whitebox_test.go",
+      "wb_pkg": "internal/transport",
+      "wb_test_regex": "",
+      "verifier_cmd": [
+        "python",
+        "scripts/run_go_witness.py",
+        "--repo-root",
+        ".",
+        "--mode",
+        "whitebox",
+        "--test-regex",
+        "^TestWhiteboxH03_DataFragmentCompactionOOM$",
+        "--wb-src",
+        "harness/whitebox/recv_buffer_h03_whitebox_test.go",
+        "--wb-pkg",
+        "internal/transport"
+      ],
+      "verifier_cwd": ".",
+      "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Historical.H03.h03_reverted_violates_spec",
+      "expected_witness_token": "WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM",
+      "expected_tokens": [
+        "WITNESS_H03_DATA_FRAGMENT_COMPACTION_OOM"
+      ]
+    },
+    {
+      "case_id": "H04",
+      "id": "H04",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "advisory_id": "CVE-2026-84445",
+      "ghsa_id": "GHSA-2v4p-qf9q-27wj",
+      "target_file": "internal/transport/http2_server.go",
+      "target_files": [
+        "internal/transport/http2_server.go",
+        "internal/xds/server/routing.go"
+      ],
+      "description": "Revert missing :authority/Host early abort (internal/transport/http2_server.go:524-529) and defensive empty-authority guard in RouteAndProcess (internal/xds/server/routing.go:65-68).",
+      "patch": "patches/H04.diff",
+      "patch_sha256": "455ede205ae6ffab2bb88058591223e13e0d2499d51222bde37612530ea83a09",
+      "patch_cwd": "third_party/grpc-go",
+      "witness_mode": "dual",
+      "test_regex": "^TestWitnessH04_MissingAuthorityHostTransport$",
+      "wb_src": "harness/whitebox/xds_routing_h04_whitebox_test.go",
+      "wb_pkg": "internal/xds/server",
+      "wb_test_regex": "^TestWhiteboxH04_XdsRoutingEmptyAuthorityGuard$",
+      "verifier_cmd": [
+        "python",
+        "scripts/run_go_witness.py",
+        "--repo-root",
+        ".",
+        "--mode",
+        "dual",
+        "--test-regex",
+        "^TestWitnessH04_MissingAuthorityHostTransport$",
+        "--wb-src",
+        "harness/whitebox/xds_routing_h04_whitebox_test.go",
+        "--wb-pkg",
+        "internal/xds/server",
+        "--wb-test-regex",
+        "^TestWhiteboxH04_XdsRoutingEmptyAuthorityGuard$"
+      ],
+      "verifier_cwd": ".",
+      "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Historical.H04.h04_reverted_violates_spec",
+      "expected_witness_token": "WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED",
+      "expected_tokens": [
+        "WITNESS_H04_MISSING_AUTHORITY_HOST_UNGUARDED"
+      ]
+    },
+    {
+      "case_id": "H05",
+      "id": "H05",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "advisory_id": "GHSA-c8wq-grc8-qgrw",
+      "ghsa_id": "GHSA-c8wq-grc8-qgrw",
+      "target_file": "internal/transport/http2_server.go",
+      "target_files": [
+        "internal/transport/http2_server.go"
+      ],
+      "description": "Revert deferred s.cancel() cleanup for unregistered streams in http2Server.operateHeaders (internal/transport/http2_server.go:544-549) causing InTapHandle pre-handler rejection timer/memory retention DoS.",
+      "patch": "patches/H05.diff",
+      "patch_sha256": "36bae6f70da99f6a731f6f71f36fac96cd69b4f3b24473c5175a58a04339d42c",
+      "patch_cwd": "third_party/grpc-go",
+      "witness_mode": "harness",
+      "test_regex": "^TestWitnessH05_InTapHandleContextTimerLeak$",
+      "wb_src": "",
+      "wb_pkg": "",
+      "wb_test_regex": "",
+      "verifier_cmd": [
+        "python",
+        "scripts/run_go_witness.py",
+        "--repo-root",
+        ".",
+        "--mode",
+        "harness",
+        "--test-regex",
+        "^TestWitnessH05_InTapHandleContextTimerLeak$"
+      ],
+      "verifier_cwd": ".",
+      "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Historical.H05.h05_reverted_violates_spec",
+      "expected_witness_token": "WITNESS_H05_INTAPHANDLE_CONTEXT_TIMER_LEAK",
+      "expected_tokens": [
+        "WITNESS_H05_INTAPHANDLE_CONTEXT_TIMER_LEAK"
+      ]
+    },
+    {
+      "case_id": "H06",
+      "id": "H06",
+      "category": "historical_cve",
+      "mode": "fail_detect",
+      "advisory_id": "CVE-2023-44487",
+      "ghsa_id": "GHSA-m425-mq94-257g",
+      "target_file": "server.go",
+      "target_files": [
+        "server.go"
+      ],
+      "description": "Revert streamQuota (atomicSemaphore) acquire/release in (*Server).serveStreams (server.go:1092-1097) allowing HTTP/2 Rapid Reset RST_STREAM bursts to exceed MaxConcurrentStreams handler goroutines.",
+      "patch": "patches/H06.diff",
+      "patch_sha256": "c7eafd6d58ceafb2d257137dbc4ab690227d94c0d49a8fb7d2dde952b4bab1ee",
+      "patch_cwd": "third_party/grpc-go",
+      "witness_mode": "harness",
+      "test_regex": "^TestWitnessH06_RapidResetHandlerQuotaBypass$",
+      "wb_src": "",
+      "wb_pkg": "",
+      "wb_test_regex": "",
+      "verifier_cmd": [
+        "python",
+        "scripts/run_go_witness.py",
+        "--repo-root",
+        ".",
+        "--mode",
+        "harness",
+        "--test-regex",
+        "^TestWitnessH06_RapidResetHandlerQuotaBypass$"
+      ],
+      "verifier_cwd": ".",
+      "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Historical.H06.h06_reverted_violates_spec",
+      "expected_witness_token": "WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS",
+      "expected_tokens": [
+        "WITNESS_H06_HTTP2_RAPID_RESET_QUOTA_BYPASS"
+      ]
+    },
+    {
+      "case_id": "M01",
+      "id": "M01",
+      "category": "mutant",
+      "mode": "fail_detect",
+      "advisory_id": "GRPC-GO-MUTANT-M01-MAX-RECV-MSG-SIZE",
+      "ghsa_id": null,
+      "target_file": "rpc_util.go",
+      "target_files": [
+        "rpc_util.go"
+      ],
+      "description": "Mutate (*parser).recvMsg length check (rpc_util.go:795) to slacken maxReceiveMessageSize by +1024 bytes, bypassing MaxRecvMsgSize enforcement.",
+      "patch": "patches/M01.diff",
+      "patch_sha256": "dca33d4bc63785ae3249c380c98dcb40a9b98819e190f77cb25395d6be8f602a",
+      "patch_cwd": "third_party/grpc-go",
+      "witness_mode": "harness",
+      "test_regex": "^TestWitnessM01_MaxRecvMsgSizeBoundaryBypass$",
+      "wb_src": "",
+      "wb_pkg": "",
+      "wb_test_regex": "",
+      "verifier_cmd": [
+        "python",
+        "scripts/run_go_witness.py",
+        "--repo-root",
+        ".",
+        "--mode",
+        "harness",
+        "--test-regex",
+        "^TestWitnessM01_MaxRecvMsgSizeBoundaryBypass$"
+      ],
+      "verifier_cwd": ".",
+      "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Mutants.M01.m01_mutated_violates_spec",
+      "expected_witness_token": "WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS",
+      "expected_tokens": [
+        "WITNESS_M01_MAX_RECV_MSG_SIZE_BYPASS"
+      ]
+    },
+    {
+      "case_id": "M02",
+      "id": "M02",
+      "category": "mutant",
+      "mode": "fail_detect",
+      "advisory_id": "GRPC-GO-MUTANT-M02-METADATA-NUL-CRLF",
+      "ghsa_id": null,
+      "target_file": "internal/metadata/metadata.go",
+      "target_files": [
+        "internal/metadata/metadata.go"
+      ],
+      "description": "Mutate hasNotPrintable (internal/metadata/metadata.go:93) to drop the < 0x20 lower bound, allowing NUL (0x00), CR (0x0D), LF (0x0A), and TAB control bytes through ValidatePair.",
+      "patch": "patches/M02.diff",
+      "patch_sha256": "41308142bfd3ea14a2c060ede012fa6e38c246d93dfb1c3c82376c290ca34ad5",
+      "patch_cwd": "third_party/grpc-go",
+      "witness_mode": "whitebox",
+      "test_regex": "^TestWhiteboxM02_NulCrLfValidationBypass$",
+      "wb_src": "harness/whitebox/metadata_m02_whitebox_test.go",
+      "wb_pkg": "internal/metadata",
+      "wb_test_regex": "",
+      "verifier_cmd": [
+        "python",
+        "scripts/run_go_witness.py",
+        "--repo-root",
+        ".",
+        "--mode",
+        "whitebox",
+        "--test-regex",
+        "^TestWhiteboxM02_NulCrLfValidationBypass$",
+        "--wb-src",
+        "harness/whitebox/metadata_m02_whitebox_test.go",
+        "--wb-pkg",
+        "internal/metadata"
+      ],
+      "verifier_cwd": ".",
+      "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Mutants.M02.m02_mutated_violates_spec",
+      "expected_witness_token": "WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS",
+      "expected_tokens": [
+        "WITNESS_M02_METADATA_NUL_CRLF_VALIDATION_BYPASS"
+      ]
+    }
+  ]
+}

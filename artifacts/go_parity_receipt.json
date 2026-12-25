@@ -1,0 +1,58 @@
+{
+  "schema_version": "grpc-go-parity-receipt-v1",
+  "verdict": "PASS_EXACT_PARITY",
+  "ok": true,
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "golden_vectors_sha256": "6e9e93337f4e41ddd1259c56ef786a5fda72792a9b63b4bbe6139eaf9e58779d",
+  "alpn_h2_positive_control_ok": true,
+  "cgo_enabled": false,
+  "inline_reimplementations": 0,
+  "total_vectors": 112,
+  "agreed_vectors": 112,
+  "agreement_rate": 1.0,
+  "integer_gate_20agr_ge_17tot": true,
+  "pearson_r": 1.0,
+  "epistemic_null_n_ge_5": true,
+  "layer_1a_vectors": 70,
+  "layer_1b_whitebox_suites": {
+    "xds_rbac_h02": 14,
+    "recv_buf_h03": 14,
+    "metadata_m02": 14
+  },
+  "per_suite": {
+    "H01": {
+      "total": 14,
+      "agreed": 14
+    },
+    "H02": {
+      "total": 14,
+      "agreed": 14
+    },
+    "H03": {
+      "total": 14,
+      "agreed": 14
+    },
+    "H04": {
+      "total": 14,
+      "agreed": 14
+    },
+    "H05": {
+      "total": 14,
+      "agreed": 14
+    },
+    "H06": {
+      "total": 14,
+      "agreed": 14
+    },
+    "M01": {
+      "total": 14,
+      "agreed": 14
+    },
+    "M02": {
+      "total": 14,
+      "agreed": 14
+    }
+  }
+}

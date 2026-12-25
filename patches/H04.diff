@@ -1,0 +1,28 @@
+--- a/internal/transport/http2_server.go
++++ b/internal/transport/http2_server.go
+@@ -521,12 +521,7 @@
+ 		delete(mdata, "host")
+ 	}
+ 
+-	// If :authority is still missing, i.e. no host or :authority header is
+-	// present, reject the request as invalid.
+-	if len(mdata[":authority"]) == 0 {
+-		t.writeEarlyAbort(streamID, s.contentSubtype, status.New(codes.Internal, "no host or :authority header present"), http.StatusBadRequest, !frame.StreamEnded())
+-		return nil
+-	}
++	// Reverted CVE-2026-84445: missing :authority and host early abort removed.
+ 	if frame.StreamEnded() {
+ 		// s is just created by the caller. No lock needed.
+ 		s.state = streamReadDone
+--- a/internal/xds/server/routing.go
++++ b/internal/xds/server/routing.go
+@@ -63,9 +63,6 @@
+ 	// present in the header map. But add a defensive check to ensure authority
+ 	// header is present.
+ 	authority := md.Get(":authority")
+-	if len(authority) == 0 {
+-		return nil, rc.statusErrWithNodeID(codes.Internal, "no :authority header present")
+-	}
+ 	idx := xdsresource.FindBestMatchingVirtualHostIndex(authority[0], rc.vhosts)
+ 	if idx == -1 {
+ 		return nil, rc.statusErrWithNodeID(codes.Unavailable, "the incoming RPC did not match a configured Virtual Host")

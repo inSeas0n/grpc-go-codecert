@@ -1,0 +1,17 @@
+{
+  "bug_id": "H01",
+  "category": "historical_cve",
+  "advisory_id": "CVE-2026-33186",
+  "ghsa_id": "GHSA-p77j-4mvh-x3m3",
+  "upstream_repo": "https://github.com/grpc/grpc-go",
+  "upstream_tag": "v1.86.0",
+  "upstream_commit": "a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a",
+  "target_files": [
+    "server.go"
+  ],
+  "patch": "patches/H01.diff",
+  "patch_sha256": "0ddf6886ff7dee90c8fd55b097d405238473383af3781931c8c7f5118888e830",
+  "lean_file": "lean/GrpcGoCodeCert/BugInjection/Historical/H01/Disproof.lean",
+  "lean_disproof_theorem": "GrpcGoCodeCert.BugInjection.Historical.H01.h01_reverted_violates_spec",
+  "witness_token": "WITNESS_H01_PATH_LEADING_SLASH_AUTHZ_BYPASS"
+}

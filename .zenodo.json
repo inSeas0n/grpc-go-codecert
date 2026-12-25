@@ -1,0 +1,37 @@
+{
+  "title": "GrpcGoCodeCert: Pure-Init Lean 4.37.0 Real-Code Formal Verification of grpc-go v1.86.0",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "publication_date": "2026-12-25",
+  "description": "Machine-checked Pure-Init Lean 4.37.0 real-code formal verification of grpc/grpc-go v1.86.0 (commit a25e0fe9530f67e361a17bf95fcdbb62c5af1d9a) across 6 historical CVEs/GHSAs (H01-H06: CVE-2026-33186, CVE-2026-84303, CVE-2026-84304, CVE-2026-84445, GHSA-c8wq-grc8-qgrw, CVE-2023-44487) and 2 message/metadata boundary mutants (M01-M02), consuming vendored ConstellationCore v1.5.0 across 6 pillars (Protocol, ByteSec, CertComb, WireJson, PairwiseWitness, CryptoPrim). Ships 74 public project theorems (71 zero-axiom [] + 3 [propext], 0 Classical.choice, 393 repo-wide declarations with canon), 43 Palomar 5-kernel axiom-pinned headlines, 10/10 failing negative controls, 112/112 live Pure-Go (CGO_ENABLED=0) parity vectors (Pearson r = 1.0, ALPN h2 TLS positive control), 8/8 isolated TempDir CVE-reintroduction PASS_BUG_CAUGHT catches, and 0.5533% project-owned Tier-1 Dual-TCB (32 / 5,783 LOC, excluding 4,109 stripped / 5,019 raw LOC vendored canon). Independent research by Jordan D. Endres with Gemini 4 Neon xHigh; not affiliated with Google LLC, Google DeepMind, Alphabet Inc., Springer Nature / Nature Portfolio, CNCF, or the gRPC Authors.",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "Formal Verification",
+    "grpc-go",
+    "HTTP/2",
+    "xDS RBAC",
+    "Go Security",
+    "Palomar Multi-Kernel",
+    "CVE Reintroduction",
+    "Trusted Computing Base"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/grpc-go-codecert",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

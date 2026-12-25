@@ -1,0 +1,11 @@
+--- a/internal/metadata/metadata.go
++++ b/internal/metadata/metadata.go
+@@ -90,7 +90,7 @@
+ func hasNotPrintable(msg string) bool {
+ 	// for i that saving a conversion if not using for range
+ 	for i := 0; i < len(msg); i++ {
+-		if msg[i] < 0x20 || msg[i] > 0x7E {
++		if msg[i] > 0x7E {
+ 			return true
+ 		}
+ 	}
